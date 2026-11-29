@@ -1,5 +1,12 @@
 # Nhật ký publish GitHub
 
+## Báo cáo LaTeX, công thức và kết quả nghiên cứu — 2026-11-29
+
+- `68bb571d958b5181aa2c271a3774196129e0c126` (`docs(report): add Vietnamese research report with full mathematical model`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [CI 46284675143](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46284675143) completed success: 370 tests và compile.
+- Báo cáo tiếng Việt 26 trang A4, 31 nguồn được cite, 37 equation và 7 align environments; XeLaTeX/Biber, log/glyph/embedded-font/text checks và render trực quan toàn bộ PDF qua. Tính lại 64 vector của tám fixture scale và hard constraints khớp dữ liệu đã lưu. [Nguồn và hướng dẫn biên dịch](../report/README.md).
+- PDF đã kiểm có SHA-256 `36c87251180887ab5c29752716e9729611ba0ef413cc153c435153ada4baa98b`. PDF/build logs/render không đưa vào Git; không sửa raw runs hoặc checkpoint. Mốc này chỉ tổng hợp nghiên cứu hiện có, không gọi LLM, tạo nhãn hoặc công bố semantic accuracy mới.
+- Remote main `3471eff9bbf33c407bd33ef451579499bc35be4b`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` không đổi. Commit tài liệu kế tiếp này ghi SHA/CI đã tồn tại; không ghi trước SHA của chính nó.
+
 ## Hoàn thành demo theo phạm vi người dùng chốt — 2026-11-29
 
 - `2076489835edd65d3845dc236104318e298a4260` (`docs(studio): scope completion to research demo and verify live review flow`) đã push `feat/quantum-tradeoff-workbench`; remote khớp SHA. [CI 46280391973](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46280391973) completed success, 370 tests và compile. Cục bộ 370 tests/compileall/JavaScript syntax/diff/secret scan qua; 165 relative links trong bộ docs thay đổi resolve được.

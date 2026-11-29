@@ -1,5 +1,11 @@
 # Changelog
 
+## Báo cáo nghiên cứu LaTeX tiếng Việt — 2026-11-29
+
+- Commit `68bb571d958b5181aa2c271a3774196129e0c126` thêm báo cáo 26 trang A4, 31 tài liệu tham khảo và nguồn `.tex`/`.bib` tự đủ để biên dịch. Văn bản giải thích input/output, mười bước logic Studio, nguồn LLM/fixture/review, toàn bộ năm chi phí, hard constraints, Pareto/ranking, UNKNOWN, repair, CP-SAT và target integer; có phép tính P031/P011/P035 cùng kết quả trước–sau.
+- XeLaTeX/Biber, kiểm font/log/text và render 26 trang qua; 31/31 bibliography keys được cite. Đối chiếu lại 64 vector của tám input D2, tám best-found scores và mọi hard rule đều khớp. [Chi tiết nguồn, phạm vi và kiểm PDF](../report/README.md).
+- [CI 46284675143](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46284675143) success, 370 tests và compile. Không đổi ứng dụng/prompt/fixture, không thêm inference hoặc semantic metrics. PDF, log và ảnh render giữ local, không stage. Main/P0 giữ nguyên.
+
 ## Chốt phạm vi demo/nghiên cứu và kiểm luồng thật — 2026-11-29
 
 - Commit `2076489835edd65d3845dc236104318e298a4260` ghi phạm vi người dùng xác nhận: demo chạy ổn và nghiên cứu phân chia Quantum; bỏ yêu cầu deploy/production và xác thực danh tính; G5 là giới hạn được chấp nhận. Giữ protocol blind riêng và không công bố semantic metrics thiếu nhãn độc lập. Không thay mã thực thi hoặc fixture để đóng các gap ngoài phạm vi.

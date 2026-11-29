@@ -1,5 +1,12 @@
 # Nhật ký publish GitHub
 
+## English edition giữ nguyên hai bản tiếng Việt — 2026-11-30
+
+- `e2cbdaa3abec09be801fbb330f6454f25b99922f` (`docs(report): add complete English edition of combined research`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [CI 46291687538](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46291687538) completed success, 370 tests và compile.
+- Bản Anh 35 trang A4, 37 nguồn; 58 equation và 10 align environments khớp bản Việt sau khi dịch hai đoạn text trong toán. Bốn hình và các bảng kết quả được chuyển sang Anh. Build, log/font/text checks và render toàn bộ 35 trang qua; 11 hash của nguồn/PDF tiếng Việt không đổi.
+- PDF SHA-256 `e23937ee22e402ff3c9098509b84e661f3230c5712cefb534a0d9f28fced085c`. Chỉ stage bốn file nguồn/hướng dẫn trong thư mục English; không stage PDF/build/ảnh/raw data. Không gọi model hoặc tạo metric/annotation mới. [Hướng dẫn](../integrated-report-en/README.md).
+- Chỉ push feature, không push main/force. Remote main `b087b19cf82ddb8cd0699c453859c3d2102a57af` và tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` được kiểm lại. Commit tài liệu này ghi SHA/CI đã tồn tại, không điền trước SHA của chính nó.
+
 ## Bản LaTeX kết hợp độc lập với báo cáo cũ — 2026-11-30
 
 - `48c61af409ed81a418eca654944039cde5235998` (`docs(report): combine initial component analysis with Quantum research`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [CI 46289781770](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46289781770) completed success: 370 tests và compile.

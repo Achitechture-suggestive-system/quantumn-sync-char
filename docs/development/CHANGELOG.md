@@ -1,5 +1,11 @@
 # Changelog
 
+## Bản tiếng Anh của báo cáo kết hợp — 2026-11-30
+
+- Commit `e2cbdaa3abec09be801fbb330f6454f25b99922f` thêm bộ nguồn/PDF tiếng Anh riêng ở `docs/integrated-report-en/`: 35 trang A4, cùng 15 phần chính, ba phụ lục và 37 nguồn với bản kết hợp tiếng Việt. Giữ đủ 68 khối công thức; chỉ dịch hai đoạn giải thích nằm trong toán, không đổi phép tính hoặc số liệu.
+- Build XeLaTeX/Biber, kiểm bibliography/font/glyph/log/text và render 35 trang qua. Đối chiếu hash xác nhận 11 file nguồn/PDF của hai báo cáo tiếng Việt giữ nguyên byte. Không đổi ứng dụng, prompt, fixture hoặc raw run; bản dịch không thêm inference, human labels hoặc kết quả thực nghiệm.
+- [CI 46291687538](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46291687538) success, 370 tests và compile. [Nguồn tiếng Anh và hướng dẫn biên dịch](../integrated-report-en/README.md).
+
 ## Báo cáo kết hợp initial component và Quantum — 2026-11-30
 
 - Commit `48c61af409ed81a418eca654944039cde5235998` thêm bộ LaTeX mới trong `docs/integrated-report/`, không sửa báo cáo cũ. Bản PDF 38 trang, 37 nguồn, 58 equation và 10 align environments nối BA → operation/workflow → component/review → contract bàn giao → Quantum, constraints, characteristics, trade-off và Quality Profiles.

@@ -1,5 +1,7 @@
 # Studio CP-SAT cho 9–50 component
 
+Mốc D2 bên dưới ghi năm trục và các ưu tiên thiết kế cũ. Mốc C3 thêm [nhánh target goals](STUDIO_TARGET_OPTIMIZATION.md) trong cùng dispatch: bound/penalty có điều kiện được mã hóa từ scenario reviewer chọn, rồi giải tuần tự mục tiêu. Năm trục/hard rules vẫn giữ nguyên; Pareto của mode target xét thêm từng penalty, phạm vi cỡ lớn vẫn FOUND_POOL. Benchmark D2 không được đổi thành benchmark của objective mới.
+
 ## Phạm vi và trạng thái đầu ra
 
 Studio giữ enumerator Python cho tối đa tám component, tối đa Bell(8)=4.140 phân hoạch. ID Pxxx, điểm và biên Pareto của mẫu sáu component giữ nguyên. Từ 9 đến 50 component, `analyze` dispatch sang `studio_cpsat.py`. Adapter này mã hóa **năm trục Studio**, không gọi trực tiếp objective bất đồng MUST_LINK/CANNOT_LINK của pipeline nghiên cứu. Protocol P2 vẫn giới hạn tám responsibility IDs; không dùng mở rộng Studio để vượt gate nghiên cứu.

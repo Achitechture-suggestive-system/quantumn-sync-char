@@ -33,6 +33,7 @@ runs/*
 
 # Build and editor output
 build/
+/output/pdf/
 dist/
 *.egg-info/
 .DS_Store

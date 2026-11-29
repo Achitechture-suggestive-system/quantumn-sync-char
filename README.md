@@ -2,6 +2,10 @@
 
 Quantum Studio nhận component, characteristics, requirements, quan hệ Sync/Async và kho dữ liệu. Studio đề xuất ánh xạ NFR vào ISO/IEC 25010:2023 và các component có căn cứ trong văn bản. Sau khi xác nhận, người dùng so sánh và chọn ba phương án Quantum nếu có đủ nghiệm khả thi.
 
+**Phạm vi hiện tại: demo chạy cục bộ và công cụ nghiên cứu bài toán phân chia Quantum.** Không yêu cầu production/deploy hoặc xác thực danh tính; actor chỉ là tên phiên để lưu lịch sử. G5 về đo/hiệu chuẩn chất lượng là giới hạn nghiên cứu được chấp nhận. Nhãn độc lập chỉ cần khi công bố semantic metrics hoặc chạy nghiên cứu blind, không chặn demo tương tác. [Tiêu chí hoàn thành và phần ngoài phạm vi](docs/research/DEMO_RESEARCH_SCOPE.md).
+
+[Báo cáo nghiên cứu LaTeX tiếng Việt](docs/report/README.md) trình bày input/output, pipeline, toàn bộ công thức chi phí và ràng buộc, ví dụ tính tay, kết quả đã chạy và 31 tài liệu tham khảo. Có mã nguồn, bibliography và hướng dẫn biên dịch PDF; báo cáo phân biệt kết quả LLM thật với correction/oracle chuẩn bị sẵn.
+
 ## Chạy nhanh (Windows / PowerShell)
 
 Yêu cầu Python 3.11 trở lên:
@@ -19,7 +23,9 @@ Mở URL cục bộ mà Streamlit in ra. Màn đầu hiển thị mẫu Ticket S
 
 Tình trạng các gap và bằng chứng hiện tại nằm trong [theo dõi hoàn thiện](docs/research/STUDIO_COMPLETION_STATUS.md). [Bảng nguồn nghiên cứu](docs/research/STUDIO_SOURCE_LEDGER.md) ghi metadata, DOI, phần áp dụng và giới hạn của từng nguồn.
 
-[Đánh giá output Ollama ngày 28/11/2026](docs/research/STUDIO_LLM_OUTPUT_EVALUATION.md) ghi bảy lượt thật, 12 proposal, kiểm hash/citation, lỗi endpoint/phủ định/bỏ sót và hai correction được tái tính. Đây là phân tích phát triển, chưa có nhãn độc lập để tính semantic accuracy.
+[Đánh giá output Ollama ngày 28/11/2026](docs/research/STUDIO_LLM_OUTPUT_EVALUATION.md) gồm snapshot bảy lượt/12 proposal và hai lượt @2 bổ sung cho INTERACTION/SEPARATION: tổng chín lượt thật, 19 proposal. Báo cáo kiểm hash/citation, lỗi endpoint/phủ định/bỏ sót và hai correction được tái tính. Đây là phân tích phát triển, chưa có nhãn độc lập để tính semantic accuracy.
+
+[Protocol G10 cho lượt đánh giá mới](docs/research/STUDIO_EVALUATION_PROTOCOL.md) có khóa source/prompt/request/code, worksheet trắng, gate annotation/adjudication trước inference và scorer cho link fields. Hai document nguồn mới là fixture do agent chuẩn bị; chưa có nhãn độc lập hoặc output qwen cho chúng.
 
 Một phương án là một cách chia 1–50 component vào các Quantum. Đầu vào gồm sơ đồ component, kho và chính sách dữ liệu, cạnh `SYNC`/`ASYNC`/`UNKNOWN`, requirement và ánh xạ đặc tính đã được xác nhận. Với NFR, chuỗi truy vết là **đoạn nguồn → characteristic ISO → component → Quantum của phương án**. Ollama cung cấp đề xuất để review. Việc nạp văn bản nháp chỉ bổ sung nguồn; chi phí đặc tính phản ánh các ánh xạ đã đưa vào mô hình. [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html) · [Bộ ca đánh giá và nguồn gốc dữ liệu](docs/demo/STUDIO_TRICKY_CASES_ORACLE.md)
 
@@ -33,6 +39,8 @@ Bộ giải Python liệt kê toàn bộ ở cỡ ≤8 component, lọc hard con
 
 ## Review và so sánh khi mode còn bất định
 
+Trong **Phân tích yêu cầu hiện tại bằng Ollama**, chọn **Theo câu (@3)** để model đề xuất claim rồi đọc frame từ từng câu. Quote được tra trực tiếp từ nguồn; claim/frame vẫn chờ Human Review. Có thể chọn lại **Một lượt đầy đủ (@2)**. Bốn lượt @3 thật đã lưu có 16 draft qua 20 call, 10 draft có issue; không dùng các counts này làm accuracy. [Pipeline và snapshot A4](docs/research/STUDIO_SENTENCE_EXTRACTION.md) · [Lượt demo mới: LLM → sửa trên UI → Quantum và trade-off](docs/demo/STUDIO_RESEARCH_DEMO_VALIDATION.md). Thiếu nhãn độc lập không chặn demo tương tác; semantic metrics vẫn null.
+
 Sau khi sửa requirement đã dùng để review tương tác hoặc quy tắc tách, Studio yêu cầu **Căn cứ nguồn của tương tác và quy tắc** trước khi chạy lại bộ giải. Chọn nguồn/quote hiện hành, kiểm nghĩa và ghi lý do xác nhận. Các hard constraints vẫn giữ cho tới khi có quyết định đổi policy; nguồn cũ không tiếp tục được dùng âm thầm.
 
 Với cạnh `UNKNOWN`, thẻ phương án và bảng so sánh hiển thị khoảng chi phí theo hai giả thuyết SYNC/ASYNC. Mở **Review tương tác theo điều kiện** để khai báo mode cho từng điều kiện bằng quote nguồn, người review và rationale. Bật **Ưu tiên chi phí biên trên khi còn bất định**: bộ nhỏ chọn min biên trên trên toàn bộ tập khả thi; bộ lớn tối ưu cùng objective bằng CP-SAT và ghi rõ có chứng minh OPTIMAL hay chỉ có nghiệm FEASIBLE. Các ràng buộc cứng vẫn giữ nguyên. Khoảng này chưa có xác suất và giả định mode giữa các cạnh độc lập. [Công thức, nguồn nghiên cứu và giới hạn](docs/research/STUDIO_COMPLETION_STATUS.md#mốc-b2--bất-định-của-mode-tương-tác).
@@ -42,6 +50,8 @@ Với cạnh `UNKNOWN`, thẻ phương án và bảng so sánh hiển thị kho�
 Nếu hai NFR diễn đạt cùng một mục tiêu, mở **Review yêu cầu cùng mục tiêu**, chọn nguồn đối chiếu và bản gốc đã gán ISO, ghi lý do rồi lưu. Bộ giải dùng ánh xạ của bản gốc một lần, còn cả hai mã yêu cầu vẫn có trong truy vết. Chỉ hợp nhất sau khi đối chiếu ngưỡng, điều kiện và phạm vi component. Tách mục tiêu hoặc sửa nguồn sẽ cần review ánh xạ lại. Xem [tiến độ và bằng chứng hoàn thiện](docs/research/STUDIO_COMPLETION_STATUS.md).
 
 ## Quality scenario và dự đoán theo phương án
+
+**Target có thể tham gia tìm phương án.** Trong review scenario, bật **Dùng target dự đoán của scenario để xếp hạng**, xác nhận nguồn/giả định, rồi chọn **Ưu tiên target dự đoán** ở phần So sánh. Bộ nhỏ xét toàn bộ nghiệm; CP-SAT 9–50 tối ưu theo mức vượt target giả định lớn nhất, tổng mức vượt rồi điểm thiết kế. Target vẫn là mục tiêu mềm; các hard constraints giữ nguyên. Ca chuẩn bị 900→9.000 ms đổi lựa chọn P035→P011 với cùng 37 nghiệm. [Công thức, A/B/C, before/after, provenance và phạm vi chứng minh](docs/research/STUDIO_TARGET_OPTIMIZATION.md). Hướng mục tiêu tham chiếu tham khảo [Wierzbicki, 1980](https://link.springer.com/chapter/10.1007/978-3-642-48782-8_32); formula cụ thể là policy repo, chưa phải phép đo chất lượng.
 
 Mở **Quality scenario và dự đoán**, chọn NFR gốc, điền sáu phần scenario, scope chịu trách nhiệm và đường đi. Chọn adapter phản hồi tuần tự hoặc khôi phục toàn Quantum, nhập target theo quote nguồn và các bound thời gian đã gồm thời gian chờ. Ô trống giữ UNKNOWN. Phân biệt khai báo reviewer với dữ liệu chuẩn bị cho demo/kiểm thử.
 

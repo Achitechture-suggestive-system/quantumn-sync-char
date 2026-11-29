@@ -2,17 +2,29 @@
 
 Tài liệu này hướng dẫn đọc những gì checkout hiện thực sự triển khai. [README](../README.md) có quickstart; [AGENTS.md](../AGENTS.md) nêu quy tắc thay đổi.
 
+[Phạm vi chốt ngày 29/11](research/DEMO_RESEARCH_SCOPE.md): hoàn thành demo/công cụ nghiên cứu, không yêu cầu deploy hay xác thực danh tính. G5 được chấp nhận là giới hạn nghiên cứu; thiếu nhãn độc lập không chặn demo và vẫn không được báo semantic accuracy.
+
+[Báo cáo LaTeX tiếng Việt](report/README.md) tổng hợp bài toán, mười bước logic của Studio, công thức đầy đủ, constraints, phép tính từ các ca chạy và 31 tài liệu tham khảo. Đây là bản tổng hợp kết quả theo snapshot, không phải một lượt đánh giá LLM mới.
+
+[Kiểm chứng demo theo phạm vi đã chốt](demo/STUDIO_RESEARCH_DEMO_VALIDATION.md) ghi lượt Ollama thật mới, correction trên UI, P031 5→7, chọn B vẽ đúng ISO/nguồn ở Q1/Q2, nhập thêm requirement và tải lại. Có checklist D1–D9 và cách mở phiên chờ người dùng tự review.
+
 Giao diện mặc định là Quantum Studio. Xem [pipeline và kịch bản Ticket Support](demo/QUANTUM_STUDIO.md) để chạy từ component đến Human Review và trade-off. Phần đọc bên dưới mô tả pipeline nghiên cứu lưu trữ.
 
 Rà soát hiện tại của Studio, các phép đối chứng và hướng nghiên cứu nằm trong [gap analysis ngày 26/11/2026](research/STUDIO_GAP_ANALYSIS_2026-11-26.md).
 
 [Tiến độ từng gap](research/STUDIO_COMPLETION_STATUS.md), [bảng đối chiếu nguồn](research/STUDIO_SOURCE_LEDGER.md), [quality scenario có điều kiện](research/STUDIO_QUALITY_SCENARIOS.md) và [hợp đồng boundary/ownership cùng probe cục bộ](research/STUDIO_BOUNDARY_EVIDENCE.md) ghi các mốc triển khai tiếp theo và giới hạn đã kiểm tra.
 
+[Target NFR tham gia tối ưu](research/STUDIO_TARGET_OPTIMIZATION.md) mô tả mode tùy chọn, tìm kiếm exhaustive/CP-SAT, case 900→9.000 ms và ba thẻ trade-off. Mốc C3 có 370 tests qua; dữ liệu thời gian/case là PREPARED_FIXTURE, chưa đo chất lượng vận hành.
+
 [Review mệnh đề, phủ định và vai trò component](research/STUDIO_CLAUSE_REVIEW.md) mô tả prompt @2, các guard, proposal do reviewer bổ sung và phản hồi Ollama còn lỗi đã quan sát; không coi structured output là semantic accuracy.
 
 [Backend Studio 9–50 component](research/STUDIO_LARGE_BACKEND.md) ghi mã hóa bảo toàn năm trục, giới hạn thời gian, sửa xung đột có bảo vệ và benchmark tổng hợp. Các số lượng/Pareto cỡ lớn chỉ nói về tập đã tìm.
 
-[Báo cáo phản hồi LLM hiện có](research/STUDIO_LLM_OUTPUT_EVALUATION.md) đối chiếu bảy run thật, 12 proposal, citation, lỗi nghĩa và tác động sau correction; không có semantic accuracy khi thiếu nhãn độc lập.
+[Báo cáo phản hồi LLM hiện có](research/STUDIO_LLM_OUTPUT_EVALUATION.md) đối chiếu snapshot @1/@2 gồm chín run thật/19 proposal, citation, lỗi nghĩa và tác động sau correction; @3 có báo cáo riêng bên dưới. Không có semantic accuracy khi thiếu nhãn độc lập.
+
+[Protocol đánh giá extraction Studio @2](research/STUDIO_EVALUATION_PROTOCOL.md) hỗ trợ DIRECT hoặc SENTENCE, khóa request/recipe nhiều stage, kiểm raw frame/lineage/cost và exposure. Source-only package, hai annotation độc lập và adjudication vẫn bắt buộc trước inference. Bộ nguồn mới chưa có reference hoặc inference.
+
+[Trích xuất theo câu @3 và kết quả thật](research/STUDIO_SENTENCE_EXTRACTION.md) tách LLM claim/frame khỏi quote tra nguồn, ghi ba run/15 draft, lỗi còn lại và 37 probe thăm dò. Mốc A4 có 307 tests qua; X2 bổ sung đường protocol nhiều stage, chưa có semantic metrics cho @3.
 
 ## Thứ tự đọc
 

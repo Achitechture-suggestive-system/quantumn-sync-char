@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from math import isclose, isfinite
+from fractions import Fraction
+from math import isfinite
 import re
 from typing import Annotated, Literal
 
@@ -42,6 +43,7 @@ class ReviewedScenario(BaseModel):
     target_value: Annotated[float, Field(gt=0, allow_inf_nan=False, strict=True)] | None = None
     target_unit: Literal["ms", "s", "min"] | None = None
     completion: Literal["CALLER_RESPONSE", "BUSINESS_COMPLETION"] = "BUSINESS_COMPLETION"
+    use_for_ranking: bool = False
     assumptions: TimingAssumptions
     decision_provenance: Literal["HUMAN_DECISION", "PREPARED_FIXTURE"] = "HUMAN_DECISION"
     actor: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -80,7 +82,7 @@ def target_is_cited(record: ReviewedScenario) -> bool:
         return False
     units = {"ms": {"ms", "milliseconds", "mili giây"}, "s": {"s", "seconds", "giây"}, "min": {"min", "minutes", "phút"}}
     matches = re.findall(r"(?<![\w.])(\d+(?:[.,]\d+)?)\s*(milliseconds|mili giây|minutes|seconds|ms|min|phút|giây|s)\b", quote, re.IGNORECASE)
-    return any(isclose(float(number.replace(",", ".")), record.target_value) and unit.casefold() in units[record.target_unit]
+    return any(Fraction(number.replace(",", ".")) == Fraction(str(record.target_value)) and unit.casefold() in units[record.target_unit]
                for number, unit in matches)
 
 
@@ -128,15 +130,19 @@ def predict_scenario(architecture, candidate, record: ReviewedScenario) -> dict:
     if issues:
         return result
     assumptions = record.assumptions
-    total = 0.0
+    total = Fraction(0)
 
     def add(subject, value):
         nonlocal total
         if value is None:
             issues.append(f"Chưa có bound cho {subject}.")
         else:
-            total += value
-            if not isfinite(total):
+            total += Fraction(str(value))
+            try:
+                finite_total = isfinite(float(total))
+            except OverflowError:
+                finite_total = False
+            if not finite_total:
                 issues.append("Tổng bound vượt giới hạn biểu diễn số.")
             result["drivers"].append({"subject": subject, "upper_ms": value, "provenance": assumptions.provenance})
 
@@ -168,8 +174,9 @@ def predict_scenario(architecture, candidate, record: ReviewedScenario) -> dict:
             add(target, assumptions.component_ms.get(target))
     if issues:
         return result
-    result.update(prediction_status="PREDICTED_UPPER_BOUND", predicted_upper_ms=total,
-                  target_comparison="UPPER_BOUND_WITHIN_TARGET" if total <= target_ms else "UPPER_BOUND_EXCEEDS_TARGET")
+    exact_target = Fraction(str(record.target_value)) * UNIT_MS[record.target_unit]
+    result.update(prediction_status="PREDICTED_UPPER_BOUND", predicted_upper_ms=float(total),
+                  target_comparison="UPPER_BOUND_WITHIN_TARGET" if total <= exact_target else "UPPER_BOUND_EXCEEDS_TARGET")
     return result
 
 

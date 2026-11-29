@@ -1,5 +1,54 @@
 # Nhật ký publish GitHub
 
+## Báo cáo LaTeX, công thức và kết quả nghiên cứu — 2026-11-29
+
+- `68bb571d958b5181aa2c271a3774196129e0c126` (`docs(report): add Vietnamese research report with full mathematical model`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [CI 46284675143](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46284675143) completed success: 370 tests và compile.
+- Báo cáo tiếng Việt 26 trang A4, 31 nguồn được cite, 37 equation và 7 align environments; XeLaTeX/Biber, log/glyph/embedded-font/text checks và render trực quan toàn bộ PDF qua. Tính lại 64 vector của tám fixture scale và hard constraints khớp dữ liệu đã lưu. [Nguồn và hướng dẫn biên dịch](../report/README.md).
+- PDF đã kiểm có SHA-256 `36c87251180887ab5c29752716e9729611ba0ef413cc153c435153ada4baa98b`. PDF/build logs/render không đưa vào Git; không sửa raw runs hoặc checkpoint. Mốc này chỉ tổng hợp nghiên cứu hiện có, không gọi LLM, tạo nhãn hoặc công bố semantic accuracy mới.
+- Remote main `3471eff9bbf33c407bd33ef451579499bc35be4b`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` không đổi. Commit tài liệu kế tiếp này ghi SHA/CI đã tồn tại; không ghi trước SHA của chính nó.
+
+## Hoàn thành demo theo phạm vi người dùng chốt — 2026-11-29
+
+- `2076489835edd65d3845dc236104318e298a4260` (`docs(studio): scope completion to research demo and verify live review flow`) đã push `feat/quantum-tradeoff-workbench`; remote khớp SHA. [CI 46280391973](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46280391973) completed success, 370 tests và compile. Cục bộ 370 tests/compileall/JavaScript syntax/diff/secret scan qua; 165 relative links trong bộ docs thay đổi resolve được.
+- Scope bỏ production/deploy và xác thực danh tính khỏi tiêu chí hoàn thành, chấp nhận G5 là giới hạn nghiên cứu. Không bổ sung target application/deployment mới, không đổi code/prompt/optimizer hoặc fixture. Giữ những gate blind và các trạng thái NOT_MEASURED/UNKNOWN cho đúng phạm vi claim.
+- R10 thật `studio-extraction-27a21d47af5946dabab49d96d2cf7ae3`, checkpoint chờ review `checkpoint-ca7994d55948402f85ed15093e7b816a`, correction thử `checkpoint-bfb94996459b4a2b9dd3388a960ec4f1`. Hai call/125 generated token, canonical request/content/module hashes khớp. PREPARED_FIXTURE correction giữ riêng với LLM_PROPOSAL, làm P031 5→7/P011 6→12, giữ 37 nghiệm và hard rules.
+- UI lưu lựa chọn B ở `review-4f73eb8b5e4040b0a36f6806f8c70719`, vẽ đúng scope ISO tại Q1/Q2; note khai báo quyết định kỹ thuật chuẩn bị sẵn. Input mới REQ-04 ở checkpoint `checkpoint-5c305b04d8ac48ebb6620ed16958a0ac` là agent nhập từ canvas, không phải LLM sinh. Đã restore phiên chờ review để người dùng tự bấm tiếp. 400 px không page overflow/exception.
+- Remote main `3471eff9bbf33c407bd33ef451579499bc35be4b`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` giữ nguyên. Checkout code vẫn khớp freeze C3; registry 64→66 chỉ từ R10 phát triển, check unplanned held-out exposure qua. Không stage raw runs/checkpoint, ảnh, lock/annotation hoặc môi trường. Commit tài liệu kế tiếp này ghi SHA/CI đã tồn tại.
+
+## C3 — target NFR và revision có truy vết — 2026-11-29
+
+- `6975cab8ee44b55987e2ffad3d160f9a70831cbd` (`feat(studio): optimize partitions with reviewed conditional quality targets`) đã push `feat/quantum-tradeoff-workbench`; remote khớp SHA. [CI 46277613302](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46277613302) completed success. Cục bộ 370 tests, compileall, JavaScript syntax, staged diff và secret scan qua.
+- Case PREPARED_FIXTURE có target/recovery giả định, không inference: 900→9.000 ms đổi P035→P011, giữ 37 nghiệm và mọi hard rule. Report cuối `quality-goals-e96180927ca34f69bdede37c4257dfc0` khớp năm code hashes; hai run trước và kết quả chưa proof giữ nguyên. UI kiểm ba thẻ, radio đổi hình, 400 px không page overflow; sau kiểm khôi phục mẫu. [Dữ liệu và giới hạn](../research/STUDIO_TARGET_OPTIMIZATION.md).
+- Source-only version C3 tạo trên commit sạch, study digest `766fd9ddca0999888e17ff7dc2134005c87d33e5a7e62427e07e951fa7828883`, source/recipe không đổi, 40 row trắng. Preflight thiếu reference chặn trước provider: 0 contact, 64→64 request, metric null. Gói X2 cũ nguyên digest/file hashes, không sửa lock để chạy trên code mới. Metadata model đọc riêng, không inference.
+- Kiểm remote main `3471eff9bbf33c407bd33ef451579499bc35be4b`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f`; không push main/force. Không stage runs, checkpoint, browser artifact, lock/annotation, môi trường hoặc log. Commit tài liệu kế tiếp này ghi SHA/CI đã có.
+
+## Protocol @2 và preflight source-only nhiều stage — 2026-11-29
+
+- `33934ce4015a7a9f98c1dd23ec5ee06df6de1f00` (`feat(studio): freeze and verify multi-stage extraction studies`) đã push `feat/quantum-tradeoff-workbench`; remote khớp SHA. [CI 46168425373](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46168425373) completed success. Cục bộ 343 tests, compileall, JavaScript syntax, staged diff và secret scan qua.
+- Freeze thực trên commit sạch tạo `studio-source-only-v2-sentence-20261129`, study digest `e45ca9b40643b32330a02636a829e2d83645df2394670df44b0620fa0c7b7ebf`, 40 annotation trắng/78 đoạn xử lý. No-reference preflight ghi 0 provider contact, 64 request trước/sau, BLOCKED_INDEPENDENT_REFERENCE và metric null. Không tạo human labels hoặc gọi LLM trên hai source mới. Gói @1 không sửa.
+- Fix readiness độc lập `19d4e6c5f97d77f01b1538791366c5831fbfaf23` đã push trước X2; [CI 46167876777](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46167876777) thành công với 312 tests. Trace PermissionError và cleanup omission được ghi rõ; temporary raw files không còn khi recheck, incident note không được gọi là original artifact.
+- Main kiểm lại là `3471eff9bbf33c407bd33ef451579499bc35be4b`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f`; không push main hoặc force. Runs, freeze, incident, lock/annotation, environment và log không stage. Commit tài liệu kế tiếp này chỉ ghi các SHA/CI đã tồn tại.
+
+## SENTENCE @3 và báo cáo LLM — 2026-11-28
+
+- Commit implementation/báo cáo `9ad6f30fdbca9c109c9027b5370dcb5a21122b79` (`feat(studio): add sentence extraction with reviewable model lineage`) đã push `feat/quantum-tradeoff-workbench`; `git ls-remote` trả cùng SHA. [CI 46166111497](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46166111497) completed success.
+- Kiểm cục bộ: **307 tests** qua, compileall app/research_app/eqcr/scripts/tests, JavaScript syntax, staged diff và secret scan qua. 17 tests mới kiểm integrity/review/failure/UI bằng phản hồi chuẩn bị sẵn; không phải expert labels.
+- Ba run thật dùng cùng code hash sau đó commit: `studio-extraction-008e2453ea674025b4510c142194954c`, `studio-extraction-4f714e4baf9d4d708d8bfd99e5cbd524`, `studio-extraction-fdd00123a7a746d9b61c9ed5aba985b3`. 18 stage request/content hashes khớp; 15 draft chờ review, 9 có issue. Không retune sau ba output, không approve/correct và không semantic metric. Checkpoint `checkpoint-8662045b5ca04d82975a36cf284de535` chỉ nạp draft để review.
+- Remote main kiểm lại trước push là `3471eff9bbf33c407bd33ef451579499bc35be4b`; tag `p0-demo-2026-11-14` là `02531985dd915318fc7a30f800c6b17bf9e6f95f`. Không push main, không force hoặc sửa lịch sử. Runs/probes/checkpoint/môi trường không stage. Gói freeze G10 cũ giữ nguyên; chưa có inference trên hai source mới.
+- Báo cáo A4, inventory LLM hiện có, completion status và source ledger đã cập nhật trong mốc implementation. Commit tài liệu kế tiếp này ghi SHA/CI đã tồn tại và kết quả quan sát, không điền trước SHA của chính nó.
+
+
+## Ghi nhận preflight và chạy development task @2 — 2026-11-28
+
+- Commit tài liệu `b52909f653aed7a2ffaab378e841c51007ccc6f6` đã push feature; [CI 46141482173](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46141482173) thành công với cùng mã thực thi X1. Hai call development @2 tiếp theo dùng mã này; không sửa source/prompt hoặc raw output để thay kết quả.
+- Báo cáo kế tiếp ghi hai run `studio-extraction-9f887b70a4e94d999e161290aa18db11` và `studio-extraction-a186da6bc7e64cac9ff33173ce1c732d`, checkpoint chờ review và trạng thái chặn. Artifact/run/checkpoint không được stage; không inference trên bộ source-only mới.
+
+## Gate đánh giá extraction Studio — 2026-11-28
+
+- Commit `6c7fabd121d272e56b9bf565cd8b146690242681` đã push lên `feat/quantum-tradeoff-workbench`; remote khớp SHA. [CI 46141243324](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46141243324) thành công, gồm 290 tests và compile. Diff/secret scan qua; không stage runs, source-only export, lock, raw output hoặc môi trường.
+- [PR #1](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/pull/1) đã được merge trước mốc này: remote main hiện `3471eff9bbf33c407bd33ef451579499bc35be4b`, chứa feature đến `5aacc63`. [CI main 46042913314](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46042913314) thành công. Mốc X1 không push main hoặc sửa lịch sử merge; tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` không đổi.
+- Gói source-only đã tạo trên checkout sạch với source/request/code/model hashes; preflight thật giữ BLOCKED_INDEPENDENT_REFERENCE và null metrics. Chưa có reference/inference trên hai source mới. Chi tiết nằm trong [bằng chứng X1](../research/STUDIO_EVALUATION_PROTOCOL.md).
+
 ## Backend 9–50 component — 2026-11-28
 
 - Commit `ed779df4f4c2b3d2fe4822c26a74f21cc01420a3` đã push lên `feat/quantum-tradeoff-workbench`; remote khớp SHA. Main `5ece0157bf2372fb879f694cee9f5f0846fcbe1a` và tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` giữ nguyên khi kiểm lại.

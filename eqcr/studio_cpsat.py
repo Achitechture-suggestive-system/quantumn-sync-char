@@ -14,7 +14,7 @@ import time
 from ortools.sat.python import cp_model
 
 from .quantum_tradeoff import (Analysis, Architecture, Candidate, Preferences, _evaluate, component_profiles,
-                               group_index, hard_constraints, ranking_key)
+                               dominance_vector, group_index, hard_constraints, ranking_key)
 from .studio_uncertainty import possible_modes, score_bounds
 
 
@@ -75,6 +75,7 @@ class Compiled:
     lower: object
     upper: object
     uncertain_bound: int
+    same: object
 
     def partition(self, value_of):
         found = defaultdict(list)
@@ -165,7 +166,7 @@ def compile_partition(architecture: Architecture, weights: Preferences) -> Compi
             lower_extra.append(contribution)
         uncertainty += edge.weight * max(weights.sync, weights.async_seam)
     return Compiled(model, blocks, groups, axes, tuple(bounds), group_count, weighted, weighted_bound,
-                    weighted + sum(lower_extra), weighted + sum(upper_extra), weighted_bound + uncertainty)
+                    weighted + sum(lower_extra), weighted + sum(upper_extra), weighted_bound + uncertainty, same)
 
 
 def lexicographic(terms):
@@ -251,9 +252,9 @@ def seed_partitions(architecture, blocks, rules=None):
 
 def pool_analysis(candidates, ranking, weights, report):
     values = tuple(candidates.values())
-    vectors = {item.vector for item in values}
+    vectors = {dominance_vector(item, ranking) for item in values}
     nondominated = {vector for vector in vectors if not any(other != vector and all(a <= b for a, b in zip(other, vector, strict=True)) for other in vectors)}
-    frontier = tuple(item for item in values if item.vector in nondominated)
+    frontier = tuple(item for item in values if dominance_vector(item, ranking) in nondominated)
     return Analysis(None, values, frontier, tuple(sorted(frontier, key=lambda item: ranking_key(item, weights, ranking))), report)
 
 
@@ -262,6 +263,9 @@ def analyze_cpsat(architecture: Architecture, weights: Preferences, *, ranking="
     from .studio_evidence import ensure_current_evidence
 
     ensure_current_evidence(architecture)
+    if ranking == "QUALITY_TARGETS":
+        from .studio_quality_search import analyze_quality_targets
+        return analyze_quality_targets(architecture, weights, conservative=conservative, time_limit_seconds=time_limit_seconds)
     if not math.isfinite(time_limit_seconds) or not 0 < time_limit_seconds <= 60:
         raise ValueError("Chọn thời hạn Studio lớn hơn 0 và không quá 60 giây.")
     started = time.monotonic()

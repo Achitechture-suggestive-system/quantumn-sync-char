@@ -4,6 +4,8 @@ Ngày rà soát 26/11/2026. Mã được kiểm tra tại `ce7be443e5d6211016cc2
 
 Đây là snapshot trước các mốc sửa. Xem [tiến độ hiện hành](STUDIO_COMPLETION_STATUS.md) và [bảng nguồn đã đối chiếu](STUDIO_SOURCE_LEDGER.md) để phân biệt gap đã xử lý, phần còn thiếu và citation đầy đủ.
 
+**Phạm vi đã được người dùng chốt lại ngày 29/11:** demo chạy ổn và công cụ nghiên cứu phân chia Quantum; bỏ yêu cầu deploy/production và xác thực danh tính, chấp nhận G5 là giới hạn nghiên cứu. [Tiêu chí hiện tại](DEMO_RESEARCH_SCOPE.md) thay điều kiện hoàn thành trong snapshot này. Các mục triển khai production và nhãn độc lập cho metrics dưới đây là hướng nghiên cứu tiếp, không là blocker của demo.
+
 Studio đã có phân hoạch chính xác trong giới hạn tám component, truy vết đặc tính theo từng phương án, Human Review chọn phương án, chẩn đoán xung đột và mô phỏng tập sửa tối thiểu. Khoảng trống lớn nhất nằm ở việc tạo đầu vào có căn cứ từ yêu cầu mới, quản lý quyết định ánh xạ, xử lý thông tin chưa rõ và liên hệ điểm thiết kế với mục tiêu chất lượng.
 
 ## 1. Luồng nhân quả đang chạy

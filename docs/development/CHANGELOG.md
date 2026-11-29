@@ -1,5 +1,56 @@
 # Changelog
 
+## Báo cáo nghiên cứu LaTeX tiếng Việt — 2026-11-29
+
+- Commit `68bb571d958b5181aa2c271a3774196129e0c126` thêm báo cáo 26 trang A4, 31 tài liệu tham khảo và nguồn `.tex`/`.bib` tự đủ để biên dịch. Văn bản giải thích input/output, mười bước logic Studio, nguồn LLM/fixture/review, toàn bộ năm chi phí, hard constraints, Pareto/ranking, UNKNOWN, repair, CP-SAT và target integer; có phép tính P031/P011/P035 cùng kết quả trước–sau.
+- XeLaTeX/Biber, kiểm font/log/text và render 26 trang qua; 31/31 bibliography keys được cite. Đối chiếu lại 64 vector của tám input D2, tám best-found scores và mọi hard rule đều khớp. [Chi tiết nguồn, phạm vi và kiểm PDF](../report/README.md).
+- [CI 46284675143](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46284675143) success, 370 tests và compile. Không đổi ứng dụng/prompt/fixture, không thêm inference hoặc semantic metrics. PDF, log và ảnh render giữ local, không stage. Main/P0 giữ nguyên.
+
+## Chốt phạm vi demo/nghiên cứu và kiểm luồng thật — 2026-11-29
+
+- Commit `2076489835edd65d3845dc236104318e298a4260` ghi phạm vi người dùng xác nhận: demo chạy ổn và nghiên cứu phân chia Quantum; bỏ yêu cầu deploy/production và xác thực danh tính; G5 là giới hạn được chấp nhận. Giữ protocol blind riêng và không công bố semantic metrics thiếu nhãn độc lập. Không thay mã thực thi hoặc fixture để đóng các gap ngoài phạm vi.
+- Lượt qwen3:4b thật R10 trên UI: một draft qua hai call/125 generated token, guard giữ REVIEW_REQUIRED. Correction kỹ thuật PREPARED_FIXTURE làm P031 5→7, P011 6→12, vẫn 37 nghiệm thỏa hard constraints; B vẽ P011 với Performance efficiency/NFR-01 đúng Q1/Q2. Nhập REQ-04 từ canvas, lưu lựa chọn và restore phiên chờ review đều qua. Raw/proposal gốc không sửa, correction giữ riêng.
+- Full regression cục bộ **370 qua**, compileall/JavaScript syntax/diff/secret scan qua. [CI 46280391973](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46280391973) completed success, 370 tests; 12/12 replay khớp prepared oracle, không là semantic accuracy. [Audit D1–D9 và hướng dẫn demo](../demo/STUDIO_RESEARCH_DEMO_VALIDATION.md).
+- README, start guide, bảng gap và đánh giá LLM cập nhật; SENTENCE snapshot hiện bốn run/16 draft/20 call, 10 draft có issue. Main/P0 và freeze code C3 giữ nguyên; hai source held-out chưa có inference/exposure. Mốc hoàn thành áp dụng demo/công cụ nghiên cứu đã chốt, không phải nghiên cứu xác nhận ngữ nghĩa hoặc production.
+
+## Target NFR tham gia tối ưu Quantum — 2026-11-29
+
+- Commit `6975cab8ee44b55987e2ffad3d160f9a70831cbd` thêm QUALITY_TARGETS tùy chọn: reviewer chọn scenario, giảm mức vượt target giả định lớn nhất → tổng mức vượt → điểm thiết kế; exhaustive ≤8, CP-SAT 9–50. Giữ hard rules và các mode cũ, không đổi thiếu dữ liệu/timeout thành INFEASIBLE. Ba thẻ ghi bound/target và scope Pareto, lựa chọn sơ đồ/review JSON giữ truy vết.
+- Full regression **370 qua**, gồm 27 tests mới; compileall, JavaScript syntax, staged diff và secret scan qua. [CI 46277613302](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46277613302) thành công. Sửa cộng bound/citation số chính xác và chặn form làm mất số. [Công thức, revision, benchmark và nguồn S24](../research/STUDIO_TARGET_OPTIMIZATION.md).
+- Fixture 900→9.000 ms sau review lại đổi P035→P011, vẫn 37 nghiệm/hard rules/vector cũ. Chạy 6/12/50 component, giữ cả run 50 FEASIBLE chưa proof và các run tiếp theo OPTIMAL; không claim runtime ổn định hoặc đo chất lượng. Không gọi LLM/đưa independent labels mới.
+- Freeze version `studio-source-only-v2-sentence-20261129-c3` trên code sạch giữ source/recipe và 40 row trắng; no-reference preflight 0 contact, 64→64 request. Gói cũ nguyên vẹn và bị loader chặn đúng code drift. Chưa có semantic metrics. [Hash và gate](../research/STUDIO_EVALUATION_PROTOCOL.md).
+
+## Protocol nhiều stage và source-only preflight — 2026-11-29
+
+- Commit `33934ce4015a7a9f98c1dd23ec5ee06df6de1f00` thêm STUDIO-EVALUATION@2 cho DIRECT hoặc SENTENCE: freeze primary/secondary recipe, kiểm mọi raw stage/lineage/provenance, exact source offsets, duplicate/missing units và chi phí call/token. Thiếu token metadata giữ null/PARTIAL/UNAVAILABLE.
+- 31 tests mới (57 trong nhóm evaluation), full regression **343 qua**, compileall/JavaScript syntax/diff/secret scan qua; [CI 46168425373](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46168425373) thành công. Các reference/response trong tests là mô phỏng, không phải labels/inference mới.
+- Exposure registry bao phủ primary/frame/development-probes; exact full/câu overlap bị chặn trước freeze và run mới. Gói `studio-source-only-v2-sentence-20261129` tạo trên code sạch có 40 row trắng, 78 đoạn xử lý, 64 prior request files. Preflight không reference: 0 provider contact, 64→64 request, metric null. Giữ gói @1 và các output phát triển cũ. [Hash và lệnh](../research/STUDIO_EVALUATION_PROTOCOL.md).
+
+## Sửa readiness của probe Windows — 2026-11-28
+
+- Commit `19d4e6c5f97d77f01b1538791366c5831fbfaf23` chờ đọc ready trong deadline khi file chưa có/bị khóa/JSON chưa đủ; cleanup worker nếu constructor thất bại và kiểm port. Không nới timeout/retry/hard policy. 15 tests boundary/startup qua, gồm năm mới; [CI 46167876777](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46167876777) qua 312 tests.
+- Một regression trước sửa lỗi PermissionError có hai process bị bỏ ngoài danh sách cleanup; đã dừng đúng config và kiểm không còn worker. Raw pytest-380 không còn khi recheck; incident note ghi từ tool observations, không giả phục hồi raw report/SQLite. [Chi tiết và giới hạn](../research/STUDIO_BOUNDARY_EVIDENCE.md).
+
+## Trích xuất theo câu và đánh giá LLM thực tế — 2026-11-28
+
+- Commit `9ad6f30fdbca9c109c9027b5370dcb5a21122b79` thêm SENTENCE @3: primary claim, frame riêng, quote/span tra nguồn, lineage và review/correction có provenance tách biệt. Giữ DIRECT @2; G10 @1 chưa hỗ trợ đánh giá @3 và freeze cũ giữ nguyên lịch sử khi code hash đổi.
+- 307 tests qua (17 mới), compileall, JavaScript syntax, staged diff và secret scan qua; [CI 46166111497](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46166111497) thành công. Tests dùng response/decision chuẩn bị sẵn, không thay kết quả inference hoặc nhãn chuyên gia.
+- Ba lượt qwen3:4b thật: QUALITY 8 draft/4 chưa có issue; INTERACTION 5/2; SEPARATION 2/0. Có thêm nghĩa vụ từng bị bỏ sót, vẫn còn false claims, frame dịch sai và condition sai ngay ở draft không issue. Cả 15 REVIEW_REQUIRED; optimizer giữ 37 nghiệm. Checkpoint chờ review không có APPROVE/CORRECT. [Báo cáo A4](../research/STUDIO_SENTENCE_EXTRACTION.md).
+- Giữ 37 thư mục probe phát triển cùng thử nghiệm thất bại; không gộp thành held-out/ablation. Bổ sung S22 (Ollama docs) và S23 (Geng và cộng sự, EMNLP 2023); chưa tái lập GCD hoặc chuyển metric bài báo sang Studio. Raw runs/checkpoints không stage.
+
+
+## Kiểm thật hai tác vụ @2 còn thiếu — 2026-11-28
+
+- Trên code `b52909f653aed7a2ffaab378e841c51007ccc6f6`, đã gọi qwen3:4b thật cho INTERACTION/SEPARATION của OC-08/OC-10. Hai response giữ raw, có hash và development metadata; bảy proposal đều còn blocker, không đổi optimizer hoặc tạo nhãn chuyên gia.
+- [Báo cáo R8/R9](../research/STUDIO_LLM_OUTPUT_EVALUATION.md#cập-nhật-r8r9--interaction-và-separation-prompt-2) ghi lỗi endpoint/frame/disposition dù quote đúng. Chín run/19 payload hiện có được kiểm lại nguyên vẹn; các counts chỉ là structural statistics. Gói G10 giữ nguyên hash và không có source mới trong hai requests.
+
+## Freeze và gate đánh giá extraction Studio — 2026-11-28
+
+- Commit `6c7fabd121d272e56b9bf565cd8b146690242681` thêm protocol source-only, two-annotator lock/adjudication, shared request builder, code/model/source/exposure freeze, gated runner, exact-link scorer và baseline lexical. Hai document mới có 16 requirement/40 unit, không có reference labels hoặc output qwen.
+- 290 tests, compileall, JavaScript syntax, diff check và CI qua. Test responses/attestations là mô phỏng, không phải independent human labels. Provider failure giữ extraction ID và manifest lỗi.
+- Gói local `studio-source-only-v1-20261128` đã freeze trên code đã commit. Preflight thiếu reference bị chặn trước provider, 0 contact, không tăng số request. Không chạy model trên nguồn mới. [Protocol, hash và giới hạn](../research/STUDIO_EVALUATION_PROTOCOL.md).
+- Bổ sung nguồn S21, Baltes và cộng sự, arXiv v8 về reporting thí nghiệm LLM; không coi tuân thủ checklist là chứng minh semantic accuracy.
+
 ## Backend 9–50 component và đánh giá phản hồi LLM — 2026-11-28
 
 - Commit `ed779df4f4c2b3d2fe4822c26a74f21cc01420a3` thêm CP-SAT bảo toàn năm trục Studio, mode bounds, bounded repair có protected rules, thời hạn và found-pool scope. ≤8 giữ enumerator cũ. 264 tests, compileall, JavaScript syntax và CI qua.

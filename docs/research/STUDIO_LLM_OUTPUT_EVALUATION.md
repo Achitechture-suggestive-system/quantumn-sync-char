@@ -2,6 +2,8 @@
 
 ## Kết luận theo bằng chứng hiện tại
 
+**Cập nhật demo theo phạm vi mới, 29/11:** thêm R10 SENTENCE @3 trên NFR-01 tiếng Việt. Một draft có issue, hai call/125 generated token; correction PREPARED_FIXTURE qua UI làm P031 5→7 và giữ 37 nghiệm. Tổng snapshot SENTENCE hiện **bốn run/16 draft/20 call**, 10 draft có issue lúc tạo; DIRECT giữ chín run/19 proposal. Không trộn hai phương pháp quote hoặc gọi counts là accuracy. [Báo cáo R10, before/after và thao tác demo](../demo/STUDIO_RESEARCH_DEMO_VALIDATION.md).
+
 `qwen3:4b` đã trả proposal thật cho ISO/component, tương tác SYNC/ASYNC và yêu cầu tách. Tuy nhiên, các phản hồi đã lưu còn sai quote, sai endpoint, lẫn vai trò/nghĩa vụ và thiếu mệnh đề. Model hiện phù hợp làm nguồn đề xuất để reviewer kiểm; các lượt này chưa đủ căn cứ cho tự động xác nhận evidence hoặc chia Quantum trực tiếp từ output thô.
 
 Phần R1–R7 dưới đây đọc **bảy thư mục extraction tại mốc chốt đầu**, không gọi model mới trong bước audit đó, không thay raw output và không dựng expert labels. R8/R9 bổ sung INTERACTION/SEPARATION: snapshot DIRECT @1/@2 có **9 run, 19 proposal**, 16 quote khớp và 15 hàng có issue lịch sử. Ba lượt SENTENCE @3 tiếp theo có **15 draft qua 18 call**, báo riêng ở phần dưới vì quote được tra nguồn, không phải model sinh. Ngoài ra có 37 thư mục probe phát triển, không gộp vào inventory hoặc benchmark. Đây là phân tích lỗi phát triển do agent thực hiện, không phải đánh giá độc lập. Phạm vi không bao gồm mọi lần gọi LLM lịch sử của pipeline PetClinic/Tutor hoặc các bộ requirement sinh sẵn khác trong repo.
@@ -9,6 +11,8 @@ Phần R1–R7 dưới đây đọc **bảy thư mục extraction tại mốc ch
 Mã đối chiếu snapshot R1–R7: `ed779df4f4c2b3d2fe4822c26a74f21cc01420a3`. [CI 46041605823](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46041605823) thành công; suite tại mốc đó có 264 tests. Mốc X1/R8/R9 sau này có 290 tests. Test pass xác nhận hành vi phần mềm trong phạm vi test, không xác nhận độ đúng ngữ nghĩa của model.
 
 ## Mẫu dữ liệu và tính nguyên vẹn
+
+R10 `studio-extraction-27a21d47af5946dabab49d96d2cf7ae3` giữ hai raw stage, canonical request digests, response content hashes và validation code hashes đã kiểm lại. Claim ISO/scope là model proposal; frame tiếng Anh/scope chỉ CREATE bị guard giữ lại. Sửa frame thành span tiếng Việt và scope CREATE/ROUTE qua UI ghi actor AGENT_DEMO_SMOKE, PREPARED_FIXTURE; raw giữ nguyên và correction trong applied/checkpoint. Đây là error analysis phát triển, không phải expert label. Registry 64→66 request, không exposure hai source-only mới. G5 và xác nhận danh tính/production không là điều kiện hoàn thành demo theo [scope](DEMO_RESEARCH_SCOPE.md); protocol blind vẫn giữ gate.
 
 Mốc C3 `6975cab8ee44b55987e2ffad3d160f9a70831cbd` có 370 tests qua và [CI thành công](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46277613302), thêm target optimization bằng dữ liệu PREPARED_FIXTURE. Case 900→9.000 ms đổi phương án ưu tiên nhưng **không phải kết quả LLM**. Không có inference hoặc nhãn độc lập mới; inventory/error analysis dưới đây không đổi. Freeze source-only version C3 có 40 row trắng, no-reference preflight chặn 0 provider contact. [Target/revision](STUDIO_TARGET_OPTIMIZATION.md) · [Freeze hiện tại](STUDIO_EVALUATION_PROTOCOL.md#freeze-lại-sau-c3--29112026).
 

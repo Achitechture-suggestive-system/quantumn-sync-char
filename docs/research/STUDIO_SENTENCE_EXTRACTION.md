@@ -1,5 +1,7 @@
 # Trích xuất theo câu — claim và frame vẫn cần Human Review
 
+Tài liệu A4 dưới đây giữ snapshot ba run/15 draft lịch sử. Ngày 29/11 đã có thêm [R10 chạy trực tiếp trên UI](../demo/STUDIO_RESEARCH_DEMO_VALIDATION.md): một draft, hai call và correction thử nghiệm có provenance riêng. Inventory hiện bốn run/16 draft/20 call; không dùng snapshot cũ hoặc counts làm semantic accuracy.
+
 ## Thay đổi và phạm vi
 
 Mã thực thi của mốc này đã được commit thành **`9ad6f30fdbca9c109c9027b5370dcb5a21122b79`**, push feature và [CI 46166111497](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46166111497) thành công. Các hash file extraction/guard trong cả ba manifest live đã đối chiếu khớp working tree của commit này; không retune mã sau khi đọc ba output. [Nhật ký publish](../development/GITHUB_PUBLISH_LOG.md).

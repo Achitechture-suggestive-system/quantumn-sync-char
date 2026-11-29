@@ -2,6 +2,8 @@
 
 Quantum Studio nhận component, characteristics, requirements, quan hệ Sync/Async và kho dữ liệu. Studio đề xuất ánh xạ NFR vào ISO/IEC 25010:2023 và các component có căn cứ trong văn bản. Sau khi xác nhận, người dùng so sánh và chọn ba phương án Quantum nếu có đủ nghiệm khả thi.
 
+**Phạm vi hiện tại: demo chạy cục bộ và công cụ nghiên cứu bài toán phân chia Quantum.** Không yêu cầu production/deploy hoặc xác thực danh tính; actor chỉ là tên phiên để lưu lịch sử. G5 về đo/hiệu chuẩn chất lượng là giới hạn nghiên cứu được chấp nhận. Nhãn độc lập chỉ cần khi công bố semantic metrics hoặc chạy nghiên cứu blind, không chặn demo tương tác. [Tiêu chí hoàn thành và phần ngoài phạm vi](docs/research/DEMO_RESEARCH_SCOPE.md).
+
 ## Chạy nhanh (Windows / PowerShell)
 
 Yêu cầu Python 3.11 trở lên:
@@ -35,7 +37,7 @@ Bộ giải Python liệt kê toàn bộ ở cỡ ≤8 component, lọc hard con
 
 ## Review và so sánh khi mode còn bất định
 
-Trong **Phân tích yêu cầu hiện tại bằng Ollama**, chọn **Theo câu (@3)** để model đề xuất claim rồi đọc frame từ từng câu. Quote được tra trực tiếp từ nguồn; claim/frame vẫn chờ Human Review. Có thể chọn lại **Một lượt đầy đủ (@2)**. Ba lượt @3 thật có 15 draft, 9 còn blocker; cả draft không blocker vẫn có lỗi nghĩa. [Pipeline, provenance, kết quả và lệnh tái chạy](docs/research/STUDIO_SENTENCE_EXTRACTION.md). Chưa có nhãn độc lập hoặc semantic accuracy.
+Trong **Phân tích yêu cầu hiện tại bằng Ollama**, chọn **Theo câu (@3)** để model đề xuất claim rồi đọc frame từ từng câu. Quote được tra trực tiếp từ nguồn; claim/frame vẫn chờ Human Review. Có thể chọn lại **Một lượt đầy đủ (@2)**. Bốn lượt @3 thật đã lưu có 16 draft qua 20 call, 10 draft có issue; không dùng các counts này làm accuracy. [Pipeline và snapshot A4](docs/research/STUDIO_SENTENCE_EXTRACTION.md) · [Lượt demo mới: LLM → sửa trên UI → Quantum và trade-off](docs/demo/STUDIO_RESEARCH_DEMO_VALIDATION.md). Thiếu nhãn độc lập không chặn demo tương tác; semantic metrics vẫn null.
 
 Sau khi sửa requirement đã dùng để review tương tác hoặc quy tắc tách, Studio yêu cầu **Căn cứ nguồn của tương tác và quy tắc** trước khi chạy lại bộ giải. Chọn nguồn/quote hiện hành, kiểm nghĩa và ghi lý do xác nhận. Các hard constraints vẫn giữ cho tới khi có quyết định đổi policy; nguồn cũ không tiếp tục được dùng âm thầm.
 

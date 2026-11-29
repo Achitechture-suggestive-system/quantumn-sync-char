@@ -1,5 +1,7 @@
 # Quantum Studio
 
+Phạm vi hiện tại là [demo và nghiên cứu phân chia Quantum](../research/DEMO_RESEARCH_SCOPE.md). Không cần tài khoản/xác thực danh tính hoặc bằng chứng deploy production; G5 được chấp nhận là giới hạn nghiên cứu. [Lượt chạy thật mới và cách tự bấm review](STUDIO_RESEARCH_DEMO_VALIDATION.md) ghi input → Ollama → correction → đặc tính/Quantum → trade-off, cùng checkpoint để mở lại.
+
 ## Demo trong 60 giây
 
 1. Mở app và kéo component hoặc kho trong **Sơ đồ đầu vào**. Bấm component để sửa tập characteristics. Dùng **Nối** rồi chọn hai đầu để tạo cạnh. Bấm nhãn cạnh để đổi Sync/Async, mức ảnh hưởng và căn cứ. Dùng **Bắt buộc tách** để thêm cặp có ràng buộc.

@@ -4,6 +4,8 @@ Quantum Studio nhận component, characteristics, requirements, quan hệ Sync/A
 
 **Phạm vi hiện tại: demo chạy cục bộ và công cụ nghiên cứu bài toán phân chia Quantum.** Không yêu cầu production/deploy hoặc xác thực danh tính; actor chỉ là tên phiên để lưu lịch sử. G5 về đo/hiệu chuẩn chất lượng là giới hạn nghiên cứu được chấp nhận. Nhãn độc lập chỉ cần khi công bố semantic metrics hoặc chạy nghiên cứu blind, không chặn demo tương tác. [Tiêu chí hoàn thành và phần ngoài phạm vi](docs/research/DEMO_RESEARCH_SCOPE.md).
 
+[Báo cáo nghiên cứu LaTeX tiếng Việt](docs/report/README.md) trình bày input/output, pipeline, toàn bộ công thức chi phí và ràng buộc, ví dụ tính tay, kết quả đã chạy và 31 tài liệu tham khảo. Có mã nguồn, bibliography và hướng dẫn biên dịch PDF; báo cáo phân biệt kết quả LLM thật với correction/oracle chuẩn bị sẵn.
+
 ## Chạy nhanh (Windows / PowerShell)
 
 Yêu cầu Python 3.11 trở lên:

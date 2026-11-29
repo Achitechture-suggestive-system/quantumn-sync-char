@@ -4,6 +4,8 @@ Tài liệu này hướng dẫn đọc những gì checkout hiện thực sự t
 
 [Phạm vi chốt ngày 29/11](research/DEMO_RESEARCH_SCOPE.md): hoàn thành demo/công cụ nghiên cứu, không yêu cầu deploy hay xác thực danh tính. G5 được chấp nhận là giới hạn nghiên cứu; thiếu nhãn độc lập không chặn demo và vẫn không được báo semantic accuracy.
 
+[Báo cáo LaTeX tiếng Việt](report/README.md) tổng hợp bài toán, mười bước logic của Studio, công thức đầy đủ, constraints, phép tính từ các ca chạy và 31 tài liệu tham khảo. Đây là bản tổng hợp kết quả theo snapshot, không phải một lượt đánh giá LLM mới.
+
 [Kiểm chứng demo theo phạm vi đã chốt](demo/STUDIO_RESEARCH_DEMO_VALIDATION.md) ghi lượt Ollama thật mới, correction trên UI, P031 5→7, chọn B vẽ đúng ISO/nguồn ở Q1/Q2, nhập thêm requirement và tải lại. Có checklist D1–D9 và cách mở phiên chờ người dùng tự review.
 
 Giao diện mặc định là Quantum Studio. Xem [pipeline và kịch bản Ticket Support](demo/QUANTUM_STUDIO.md) để chạy từ component đến Human Review và trade-off. Phần đọc bên dưới mô tả pipeline nghiên cứu lưu trữ.

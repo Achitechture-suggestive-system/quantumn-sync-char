@@ -12,7 +12,19 @@ Chưa có reference độc lập được nộp. Tất cả semantic metrics hi�
 
 P2 Tutor có protocol responsibility/relation riêng và vẫn giữ source-only gate của nó. Không dùng lock Studio để mở inference Tutor hoặc đổi fixture P0. Đánh giá từ [bảy run phát triển đã có](STUDIO_LLM_OUTPUT_EVALUATION.md) vẫn là error analysis, không được đổi thành held-out.
 
-## Lượt chuẩn bị @2 đã quan sát — 29/11/2026
+## Freeze lại sau C3 — 29/11/2026
+
+Mã target optimization `6975cab8ee44b55987e2ffad3d160f9a70831cbd` làm freeze X2 không còn cùng mã thực thi. [CI 46277613302](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46277613302) thành công, cục bộ 370 tests qua. Trên checkout sạch đã tạo version mới `runs/quantum-studio/studies/studio-source-only-v2-sentence-20261129-c3/`, SENTENCE, ba repetition dự kiến:
+
+- Study digest: `766fd9ddca0999888e17ff7dc2134005c87d33e5a7e62427e07e951fa7828883`.
+- Source digest vẫn `c6d408eb0e8890ccfc2e4cf90c7a428821f3980e457b1695e529f400f6611a8c`; execution plan digest vẫn `4a7dd89877992ac21b5a30580d570dee8f4c7e440e38d0346c52292acbc74841`. Không sửa source hoặc prompt sau model output của hai nguồn này; chưa có output.
+- Source-only có bốn file, 40 row NOT_ANNOTATED, claims rỗng; sáu query/78 đoạn xử lý. Model metadata đọc riêng xác nhận exact qwen3:4b digest và Ollama 0.40.18; đọc metadata không là inference.
+- Spy trước provider: readiness và runner reference=None đều chặn, **0 contact**, registry 64→64 request, semantic_accuracy/link_metrics null. `preflight-check.json` giữ local và ghi cả lần kiểm đầu dừng ở bước kiểm gói lịch sử.
+- Gói X2 cũ giữ frozen digest và hash từng file source-only. Loader hiện hành từ chối gói cũ vì code/prompt drift; đây là gate đúng, không phải mất dữ liệu. Kiểm toàn vẹn lịch sử được tách khỏi tương thích thực thi, không sửa manifest/hash/lock.
+
+Chỉ `source_only/` của version C3 là package hiện tại để gửi hai annotator. Chưa có submission/reference và chưa gọi model trên hai source mới. Các freeze @1/X2 dưới đây là lịch sử, không dùng thay lock cho C3.
+
+## Lượt chuẩn bị @2 trên X2 — 29/11/2026
 
 Mã `33934ce4015a7a9f98c1dd23ec5ee06df6de1f00` đã push, [CI 46168425373](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46168425373) thành công. CLI prepare trên checkout sạch tạo `runs/quantum-studio/studies/studio-source-only-v2-sentence-20261129/`, method SENTENCE, ba repetition, không liên hệ provider:
 

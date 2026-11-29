@@ -1,4 +1,4 @@
-# Đánh giá phản hồi Ollama hiện có — 28/11/2026
+# Đánh giá phản hồi Ollama hiện có — cập nhật 29/11/2026
 
 ## Kết luận theo bằng chứng hiện tại
 
@@ -9,6 +9,8 @@ Phần R1–R7 dưới đây đọc **bảy thư mục extraction tại mốc ch
 Mã đối chiếu snapshot R1–R7: `ed779df4f4c2b3d2fe4822c26a74f21cc01420a3`. [CI 46041605823](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46041605823) thành công; suite tại mốc đó có 264 tests. Mốc X1/R8/R9 sau này có 290 tests. Test pass xác nhận hành vi phần mềm trong phạm vi test, không xác nhận độ đúng ngữ nghĩa của model.
 
 ## Mẫu dữ liệu và tính nguyên vẹn
+
+Mốc C3 `6975cab8ee44b55987e2ffad3d160f9a70831cbd` có 370 tests qua và [CI thành công](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46277613302), thêm target optimization bằng dữ liệu PREPARED_FIXTURE. Case 900→9.000 ms đổi phương án ưu tiên nhưng **không phải kết quả LLM**. Không có inference hoặc nhãn độc lập mới; inventory/error analysis dưới đây không đổi. Freeze source-only version C3 có 40 row trắng, no-reference preflight chặn 0 provider contact. [Target/revision](STUDIO_TARGET_OPTIMIZATION.md) · [Freeze hiện tại](STUDIO_EVALUATION_PROTOCOL.md#freeze-lại-sau-c3--29112026).
 
 Ngày 29/11, mốc X2 bổ sung [protocol @2](STUDIO_EVALUATION_PROTOCOL.md) hỗ trợ kiểm/scorer cho SENTENCE @3 bằng frozen recipe, raw stages và reference độc lập. Gói mới vẫn 40 annotation trắng; preflight chặn trước provider, không có inference/metrics mới. **343 tests không phải 343 mẫu LLM**; inventory/phân tích ngữ nghĩa trong báo cáo này vẫn là các output phát triển đã mô tả.
 

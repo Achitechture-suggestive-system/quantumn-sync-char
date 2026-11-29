@@ -1,5 +1,12 @@
 # Changelog
 
+## Target NFR tham gia tối ưu Quantum — 2026-11-29
+
+- Commit `6975cab8ee44b55987e2ffad3d160f9a70831cbd` thêm QUALITY_TARGETS tùy chọn: reviewer chọn scenario, giảm mức vượt target giả định lớn nhất → tổng mức vượt → điểm thiết kế; exhaustive ≤8, CP-SAT 9–50. Giữ hard rules và các mode cũ, không đổi thiếu dữ liệu/timeout thành INFEASIBLE. Ba thẻ ghi bound/target và scope Pareto, lựa chọn sơ đồ/review JSON giữ truy vết.
+- Full regression **370 qua**, gồm 27 tests mới; compileall, JavaScript syntax, staged diff và secret scan qua. [CI 46277613302](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46277613302) thành công. Sửa cộng bound/citation số chính xác và chặn form làm mất số. [Công thức, revision, benchmark và nguồn S24](../research/STUDIO_TARGET_OPTIMIZATION.md).
+- Fixture 900→9.000 ms sau review lại đổi P035→P011, vẫn 37 nghiệm/hard rules/vector cũ. Chạy 6/12/50 component, giữ cả run 50 FEASIBLE chưa proof và các run tiếp theo OPTIMAL; không claim runtime ổn định hoặc đo chất lượng. Không gọi LLM/đưa independent labels mới.
+- Freeze version `studio-source-only-v2-sentence-20261129-c3` trên code sạch giữ source/recipe và 40 row trắng; no-reference preflight 0 contact, 64→64 request. Gói cũ nguyên vẹn và bị loader chặn đúng code drift. Chưa có semantic metrics. [Hash và gate](../research/STUDIO_EVALUATION_PROTOCOL.md).
+
 ## Protocol nhiều stage và source-only preflight — 2026-11-29
 
 - Commit `33934ce4015a7a9f98c1dd23ec5ee06df6de1f00` thêm STUDIO-EVALUATION@2 cho DIRECT hoặc SENTENCE: freeze primary/secondary recipe, kiểm mọi raw stage/lineage/provenance, exact source offsets, duplicate/missing units và chi phí call/token. Thiếu token metadata giữ null/PARTIAL/UNAVAILABLE.

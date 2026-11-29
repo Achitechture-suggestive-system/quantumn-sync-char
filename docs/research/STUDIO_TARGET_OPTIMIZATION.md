@@ -2,6 +2,8 @@
 
 Mốc C3, 29/11/2026. Chế độ **Ưu tiên target dự đoán** dùng ngưỡng phản hồi/khôi phục đã được review để tìm ứng viên. Đây là tối ưu theo mô hình và giả định đã khai báo; không phải phép đo hoặc chứng nhận chất lượng vận hành.
 
+Mã `6975cab8ee44b55987e2ffad3d160f9a70831cbd` đã push feature; [CI 46277613302](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46277613302) thành công. [Nhật ký publish](../development/GITHUB_PUBLISH_LOG.md) ghi SHA/CI đã tồn tại; runs, checkpoint và ảnh giữ local.
+
 ## Cách sử dụng trên UI
 
 1. Mở **Quality scenario và dự đoán**, chọn NFR gốc và điền sáu phần, scope, đường đi, target cùng bound thời gian. Target dùng ở chế độ này phải là giới hạn tối đa (≤).
@@ -24,7 +26,7 @@ J_design = 3×SYNC + 6×data + 1×ASYNC + 2×spread + 2×mix  (trọng số mặ
 
 Một đơn vị `r` là 0,01% mức vượt tương đối. Làm tròn lên chỉ áp dụng penalty này. Form từ chối số không hữu hạn hoặc không giữ được dạng thập phân khi lưu; mode dùng đúng dạng thập phân đã lưu và biểu diễn thời gian ở lưới 0,001 ms sau quy đổi đơn vị. Độ chính xác ngoài lưới hoặc integer không an toàn làm mode này chưa khả dụng. Tổng penalty cũng được kiểm overflow. Profile C1 thông thường vẫn có thể hiển thị độc lập với điều kiện của mode tối ưu này.
 
-Profile cộng bound bằng phân số chính xác từ dạng thập phân đã lưu, tránh `0,1 + 0,2` bị báo vượt target `0,3` trong khi penalty integer bằng 0. Citation target kiểm bằng đúng token số: nguồn `10.000.000 ms` không xác nhận target `10.000.000,001 ms`. Các kiểm tra này bảo toàn phép tính và tham chiếu, chưa xác nhận comparator hoặc diễn giải nghĩa của NFR.
+Profile cộng bound bằng phân số chính xác từ dạng thập phân đã lưu, tránh `0,1 + 0,2` bị báo vượt target `0,3` trong khi penalty integer bằng 0. Citation target kiểm bằng đúng token số: nguồn `10000000 ms` không xác nhận target `10000000.001 ms`. Các kiểm tra này bảo toàn phép tính và tham chiếu, chưa xác nhận comparator hoặc diễn giải nghĩa của NFR.
 
 Giá trị dưới target có penalty 0, không được thưởng thêm. Vì vậy, đây là policy đáp ứng mục tiêu mềm theo thứ tự ưu tiên, không xếp hạng mọi cải thiện độ trễ bên dưới target. Dự đoán không thay điều kiện đo, phạm vi p95, semantics giao dịch hoặc review ý nghĩa comparator. Không cộng các quantile thành p95 của toàn luồng.
 
@@ -83,4 +85,4 @@ Andrzej P. Wierzbicki, **The Use of Reference Objectives in Multiobjective Optim
 
 Formula positive excess đã clip, ceil theo basis point, lexicographic max/sum/design và mã hóa CP-SAT ở đây là thiết kế repo. Không tuyên bố tái lập đầy đủ ASF của bài hoặc thừa hưởng định lý Pareto đối với mọi bound thời gian gốc. C1/S03 là nguồn cấu trúc scenario; S19/S20 là nguồn solver. [Source ledger](STUDIO_SOURCE_LEDGER.md).
 
-Mốc C3 nối target số vào lựa chọn, chưa hiệu chuẩn các giả định hoặc trọng số bằng dữ liệu nghiệp vụ. Metric ngoài latency/recovery còn UNSUPPORTED, bằng chứng vận hành/ownership vẫn cần kiểm chứng, G2/G10 vẫn thiếu nhãn độc lập. Code thay đổi làm freeze X2 cũ không còn chạy trên cùng executable; giữ gói cũ và tạo version freeze mới trên commit ổn định, không sửa hash hoặc tái sử dụng lock để bỏ gate.
+Mốc C3 nối target số vào lựa chọn, chưa hiệu chuẩn các giả định hoặc trọng số bằng dữ liệu nghiệp vụ. Metric ngoài latency/recovery còn UNSUPPORTED, bằng chứng vận hành/ownership vẫn cần kiểm chứng, G2/G10 vẫn thiếu nhãn độc lập. Code thay đổi làm freeze X2 cũ không còn chạy trên cùng executable; đã giữ gói cũ và tạo [version C3](STUDIO_EVALUATION_PROTOCOL.md#freeze-lại-sau-c3--29112026) trên commit sạch. Không sửa hash hoặc tái sử dụng lock để bỏ gate.

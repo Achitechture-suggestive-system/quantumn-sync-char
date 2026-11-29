@@ -1,5 +1,12 @@
 # Nhật ký publish GitHub
 
+## C3 — target NFR và revision có truy vết — 2026-11-29
+
+- `6975cab8ee44b55987e2ffad3d160f9a70831cbd` (`feat(studio): optimize partitions with reviewed conditional quality targets`) đã push `feat/quantum-tradeoff-workbench`; remote khớp SHA. [CI 46277613302](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46277613302) completed success. Cục bộ 370 tests, compileall, JavaScript syntax, staged diff và secret scan qua.
+- Case PREPARED_FIXTURE có target/recovery giả định, không inference: 900→9.000 ms đổi P035→P011, giữ 37 nghiệm và mọi hard rule. Report cuối `quality-goals-e96180927ca34f69bdede37c4257dfc0` khớp năm code hashes; hai run trước và kết quả chưa proof giữ nguyên. UI kiểm ba thẻ, radio đổi hình, 400 px không page overflow; sau kiểm khôi phục mẫu. [Dữ liệu và giới hạn](../research/STUDIO_TARGET_OPTIMIZATION.md).
+- Source-only version C3 tạo trên commit sạch, study digest `766fd9ddca0999888e17ff7dc2134005c87d33e5a7e62427e07e951fa7828883`, source/recipe không đổi, 40 row trắng. Preflight thiếu reference chặn trước provider: 0 contact, 64→64 request, metric null. Gói X2 cũ nguyên digest/file hashes, không sửa lock để chạy trên code mới. Metadata model đọc riêng, không inference.
+- Kiểm remote main `3471eff9bbf33c407bd33ef451579499bc35be4b`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f`; không push main/force. Không stage runs, checkpoint, browser artifact, lock/annotation, môi trường hoặc log. Commit tài liệu kế tiếp này ghi SHA/CI đã có.
+
 ## Protocol @2 và preflight source-only nhiều stage — 2026-11-29
 
 - `33934ce4015a7a9f98c1dd23ec5ee06df6de1f00` (`feat(studio): freeze and verify multi-stage extraction studies`) đã push `feat/quantum-tradeoff-workbench`; remote khớp SHA. [CI 46168425373](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46168425373) completed success. Cục bộ 343 tests, compileall, JavaScript syntax, staged diff và secret scan qua.

@@ -1,5 +1,13 @@
 # Nhật ký publish GitHub
 
+## Hoàn thành demo theo phạm vi người dùng chốt — 2026-11-29
+
+- `2076489835edd65d3845dc236104318e298a4260` (`docs(studio): scope completion to research demo and verify live review flow`) đã push `feat/quantum-tradeoff-workbench`; remote khớp SHA. [CI 46280391973](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46280391973) completed success, 370 tests và compile. Cục bộ 370 tests/compileall/JavaScript syntax/diff/secret scan qua; 165 relative links trong bộ docs thay đổi resolve được.
+- Scope bỏ production/deploy và xác thực danh tính khỏi tiêu chí hoàn thành, chấp nhận G5 là giới hạn nghiên cứu. Không bổ sung target application/deployment mới, không đổi code/prompt/optimizer hoặc fixture. Giữ những gate blind và các trạng thái NOT_MEASURED/UNKNOWN cho đúng phạm vi claim.
+- R10 thật `studio-extraction-27a21d47af5946dabab49d96d2cf7ae3`, checkpoint chờ review `checkpoint-ca7994d55948402f85ed15093e7b816a`, correction thử `checkpoint-bfb94996459b4a2b9dd3388a960ec4f1`. Hai call/125 generated token, canonical request/content/module hashes khớp. PREPARED_FIXTURE correction giữ riêng với LLM_PROPOSAL, làm P031 5→7/P011 6→12, giữ 37 nghiệm và hard rules.
+- UI lưu lựa chọn B ở `review-4f73eb8b5e4040b0a36f6806f8c70719`, vẽ đúng scope ISO tại Q1/Q2; note khai báo quyết định kỹ thuật chuẩn bị sẵn. Input mới REQ-04 ở checkpoint `checkpoint-5c305b04d8ac48ebb6620ed16958a0ac` là agent nhập từ canvas, không phải LLM sinh. Đã restore phiên chờ review để người dùng tự bấm tiếp. 400 px không page overflow/exception.
+- Remote main `3471eff9bbf33c407bd33ef451579499bc35be4b`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` giữ nguyên. Checkout code vẫn khớp freeze C3; registry 64→66 chỉ từ R10 phát triển, check unplanned held-out exposure qua. Không stage raw runs/checkpoint, ảnh, lock/annotation hoặc môi trường. Commit tài liệu kế tiếp này ghi SHA/CI đã tồn tại.
+
 ## C3 — target NFR và revision có truy vết — 2026-11-29
 
 - `6975cab8ee44b55987e2ffad3d160f9a70831cbd` (`feat(studio): optimize partitions with reviewed conditional quality targets`) đã push `feat/quantum-tradeoff-workbench`; remote khớp SHA. [CI 46277613302](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46277613302) completed success. Cục bộ 370 tests, compileall, JavaScript syntax, staged diff và secret scan qua.

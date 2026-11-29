@@ -49,7 +49,7 @@ P029 là ứng viên ngoài Pareto và được ghi rõ; không nhận đủ ba 
 | D6 · Revision có tác động | Đạt | Correction làm P031 5→7 với vector giải thích được; [C3](../research/STUDIO_TARGET_OPTIMIZATION.md) có target 900→9.000 ms đổi leader P035→P011 |
 | D7 · Trạng thái/tải lại | Đạt | Restore trước review đúng điểm/input; tests UNKNOWN/INFEASIBLE/timeout/stale/protected policy và JSON; không nới hard rules |
 | D8 · Docs/citation/giới hạn | Đạt | Scope, README, báo cáo này, [LLM evaluation](../research/STUDIO_LLM_OUTPUT_EVALUATION.md), [source ledger](../research/STUDIO_SOURCE_LEDGER.md) |
-| D9 · Test/Git/CI | Kiểm local đạt; publish ghi tại log | 370 tests, compile/JS; code/docs trước run có [CI thành công](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46278109695); SHA/CI của mốc tài liệu này được ghi sau push ở [publish log](../development/GITHUB_PUBLISH_LOG.md) |
+| D9 · Test/Git/CI | Đạt | Mốc scope/audit `2076489835edd65d3845dc236104318e298a4260` đã push feature, [CI 46280391973 thành công](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46280391973) với 370 tests/compile; local compile/JS/diff/secret scan qua. Main/P0 giữ nguyên; [publish log](../development/GITHUB_PUBLISH_LOG.md) ghi SHA/CI đã tồn tại |
 
 Artifact local ở `runs/quantum-studio/demo-research-validation/demo-scope-20261129-27a21d47/`: `initial-evidence.json`, `verified-trace.json`, ảnh và các file quan sát. Lần audit request đầu dùng hash bytes không phù hợp với hash canonical của manifest; checker đã sửa đúng chính sách, không sửa raw. Registry tăng 64→66 request do hai call phát triển này; check không có exposure của hai nguồn held-out vẫn qua. Không gọi model trên bộ source-only và không tạo annotation/lock giả.
 
@@ -57,4 +57,4 @@ Artifact local ở `runs/quantum-studio/demo-research-validation/demo-scope-2026
 
 Mở **Lịch sử và tải lại phiên Studio**, chọn phiên LLM_PROPOSED có đuôi `3e7b816a` để tự review từ đầu; hoặc CORRECT `960ec4f1` để xem đầu ra sau sửa. Trong **Phân tích yêu cầu hiện tại bằng Ollama**, mở NFR-01 và làm theo các trường ở trên. Nếu gọi model lại, giữ cả phản hồi lỗi mới, không giả phản hồi luôn giống lượt này. So sánh/đổi hình A/B/C và tải bản so sánh trong Human Review.
 
-Kết luận của audit là demo có thể dùng để nghiên cứu quyết định phân nhóm trong mô hình và vòng review. Không suy ra semantic accuracy, đáp ứng p95=200 ms, invariant nghiệp vụ production hoặc deployability.
+**Kết luận: D1–D9 đã được kiểm chứng, hoàn thành demo/công cụ nghiên cứu trong phạm vi người dùng chốt.** Không suy ra semantic accuracy, đáp ứng p95=200 ms, invariant nghiệp vụ production hoặc deployability. P2 blind và các hướng nghiên cứu xác nhận vẫn giữ trạng thái riêng; chúng không phải tiêu chí hoàn thành demo này.

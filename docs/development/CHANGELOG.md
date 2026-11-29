@@ -1,5 +1,12 @@
 # Changelog
 
+## Chốt phạm vi demo/nghiên cứu và kiểm luồng thật — 2026-11-29
+
+- Commit `2076489835edd65d3845dc236104318e298a4260` ghi phạm vi người dùng xác nhận: demo chạy ổn và nghiên cứu phân chia Quantum; bỏ yêu cầu deploy/production và xác thực danh tính; G5 là giới hạn được chấp nhận. Giữ protocol blind riêng và không công bố semantic metrics thiếu nhãn độc lập. Không thay mã thực thi hoặc fixture để đóng các gap ngoài phạm vi.
+- Lượt qwen3:4b thật R10 trên UI: một draft qua hai call/125 generated token, guard giữ REVIEW_REQUIRED. Correction kỹ thuật PREPARED_FIXTURE làm P031 5→7, P011 6→12, vẫn 37 nghiệm thỏa hard constraints; B vẽ P011 với Performance efficiency/NFR-01 đúng Q1/Q2. Nhập REQ-04 từ canvas, lưu lựa chọn và restore phiên chờ review đều qua. Raw/proposal gốc không sửa, correction giữ riêng.
+- Full regression cục bộ **370 qua**, compileall/JavaScript syntax/diff/secret scan qua. [CI 46280391973](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46280391973) completed success, 370 tests; 12/12 replay khớp prepared oracle, không là semantic accuracy. [Audit D1–D9 và hướng dẫn demo](../demo/STUDIO_RESEARCH_DEMO_VALIDATION.md).
+- README, start guide, bảng gap và đánh giá LLM cập nhật; SENTENCE snapshot hiện bốn run/16 draft/20 call, 10 draft có issue. Main/P0 và freeze code C3 giữ nguyên; hai source held-out chưa có inference/exposure. Mốc hoàn thành áp dụng demo/công cụ nghiên cứu đã chốt, không phải nghiên cứu xác nhận ngữ nghĩa hoặc production.
+
 ## Target NFR tham gia tối ưu Quantum — 2026-11-29
 
 - Commit `6975cab8ee44b55987e2ffad3d160f9a70831cbd` thêm QUALITY_TARGETS tùy chọn: reviewer chọn scenario, giảm mức vượt target giả định lớn nhất → tổng mức vượt → điểm thiết kế; exhaustive ≤8, CP-SAT 9–50. Giữ hard rules và các mode cũ, không đổi thiếu dữ liệu/timeout thành INFEASIBLE. Ba thẻ ghi bound/target và scope Pareto, lựa chọn sơ đồ/review JSON giữ truy vết.

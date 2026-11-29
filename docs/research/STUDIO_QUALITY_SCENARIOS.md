@@ -2,6 +2,10 @@
 
 Tài liệu mô tả mốc C1, ngày 27/11/2026. Mô hình dự đoán là thiết kế của dự án, với các giới hạn và giả định được công khai. Chưa có phép đo chất lượng của hệ thống triển khai thực tế.
 
+Mốc C3 thêm [mode dùng target để tìm và xếp hạng](STUDIO_TARGET_OPTIMIZATION.md). Các adapter/bound C1 bên dưới được giữ; reviewer chọn scenario có target tối đa (≤) bằng cờ `use_for_ranking`, mặc định false ở record cũ. Đây là một ưu tiên có điều kiện, chưa phải measurement hoặc hard constraint.
+
+Phép cộng và so target dùng phân số chính xác từ dạng thập phân đã lưu: `0,1 + 0,2` không bị báo vượt `0,3` do sai số nhị phân. Citation số cũng phải bằng đúng target, không dùng dung sai tương đối. Form từ chối giá trị không hữu hạn hoặc bị mất độ chính xác khi chuyển sang dạng lưu trữ. Đây là sửa kiểm tra số, không chứng minh ý nghĩa NFR hoặc bound.
+
 ## Cơ sở và biểu diễn
 
 [Bachmann, Bass và Klein, *Deriving Architectural Tactics: A Step Toward Methodical Architectural Design*, CMU/SEI-2003-TR-004](https://www.sei.cmu.edu/library/deriving-architectural-tactics-a-step-toward-methodical-architectural-design/) trình bày sáu phần scenario và liên hệ tham số của mô hình chất lượng với quyết định kiến trúc. Studio dùng schema `Scenario` hiện có của pipeline nghiên cứu, bổ sung scope chịu trách nhiệm, đường đi, target, giả định thời gian và quyết định review. Các công thức cộng bound bên dưới là lựa chọn mô hình của repo, không phải thuật toán hoặc kết quả thực nghiệm được lấy nguyên từ báo cáo SEI. [PDF, mục 2.1 và phần mô hình hóa ở chương 3–4](https://www.sei.cmu.edu/documents/704/2003_005_001_14213.pdf).
@@ -67,7 +71,7 @@ Profile ghi source/span, scope→Quantum, sáu phần scenario, model version, p
 | `INSUFFICIENT_EVIDENCE` / `UNKNOWN` | Chưa đủ đầu vào hoặc căn cứ không còn hiệu lực |
 | `measurement_status=NOT_MEASURED`, `measurement=null` | Chưa có quan sát vận hành |
 
-Ngưỡng số hiện thay đổi đối chiếu profile, chưa là một trục hay ràng buộc cứng mới của optimizer. Scope ISO được xác nhận vẫn đi vào bộ giải. Người review dùng profile cùng điểm thiết kế để chọn phương án. Không diễn giải điểm thấp hoặc bound trong target thành quality PASS hay deployability.
+Ở các ưu tiên thiết kế cũ, ngưỡng số thay đổi đối chiếu profile; scope ISO được xác nhận vẫn đi vào năm chi phí. Mode C3 tùy chọn dùng mức vượt target của scenario đã chọn cùng các chi phí thiết kế để tìm/xếp ứng viên. Target vẫn là mục tiêu mềm. Không diễn giải điểm thấp, penalty 0 hoặc bound trong target thành quality PASS hay deployability.
 
 ## Đối chứng tổng hợp
 

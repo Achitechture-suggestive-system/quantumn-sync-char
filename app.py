@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from eqcr.quantum_example import ticket_example
 from eqcr.quantum_tradeoff import (
     Architecture, Candidate, Preferences, Ranking, analyze, characteristic_index,
-    component_profiles, explain_candidate, group_index, hard_constraints, ranking_key,
+    component_profiles, dominance_vector, explain_candidate, group_index, hard_constraints, ranking_key,
 )
 from eqcr.storage import save_quantum_review
 from eqcr.studio_canvas import read_layout, render_board
@@ -26,6 +26,7 @@ from eqcr.studio_review_ui import commit_revision, show_duplicate_review, show_e
 from eqcr.studio_sessions import invalidate_changed_sources
 from eqcr.studio_scenario_ui import show_prediction_comparison, show_scenario_review
 from eqcr.studio_scenarios import predict_scenario
+from eqcr.studio_quality_goals import QualityGoalsUnavailable, compile_goals, goal_report
 from eqcr.studio_boundaries import boundary_profiles
 from eqcr.studio_boundary_ui import show_boundary_outputs, show_boundary_review
 from eqcr.studio_semantic_ui import show_confirmed_clauses
@@ -499,8 +500,20 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
             key = f"studio_weight_{name}"
             st.session_state.setdefault(key, getattr(st.session_state.studio_weights, name))
             column.slider(label, 0, 10, key=key, on_change=save_slider_weights)
+        st.button("Ưu tiên target dự đoán", on_click=set_review_priority, args=(preferences, "QUALITY_TARGETS"),
+                  type="primary" if ranking == "QUALITY_TARGETS" else "secondary")
+    goals = None
+    if ranking == "QUALITY_TARGETS":
+        try:
+            goals = compile_goals(architecture)
+        except QualityGoalsUnavailable as exc:
+            st.warning(f"Chưa xếp theo target: {exc}")
+            st.markdown("[Review scenario và giả định](#studio-scenarios)")
+            return [], False, None
+        st.caption("Ưu tiên mức vượt target giả định lớn nhất, rồi tổng mức vượt, sau đó điểm thiết kế. "
+                   "Giá trị đã nằm trong target không được thưởng thêm. Chưa có phép đo vận hành.")
     uncertain = any(edge.mode == "UNKNOWN" for edge in architecture.interactions)
-    conservative = uncertain and st.checkbox("Ưu tiên chi phí biên trên khi còn bất định", key="studio_conservative")
+    conservative = uncertain and ranking != "QUALITY_TARGETS" and st.checkbox("Ưu tiên chi phí biên trên khi còn bất định", key="studio_conservative")
     large = len(architecture.components) > 8
     if large:
         st.session_state.setdefault("studio_search_seconds", 8)
@@ -529,6 +542,9 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         details_panel.caption(("Đang chọn biên trên thấp nhất trong tập đã tìm; trạng thái chứng minh của mục tiêu chính ghi phía trên. " if large else
                                "Đang giảm chi phí biên trên theo trọng số trên toàn bộ phương án thỏa ràng buộc cứng. ") +
                               "Nhãn Pareto và ma trận năm trục bên dưới dựa trên các cạnh đã xác định mode.")
+    elif ranking == "QUALITY_TARGETS":
+        details_panel.caption(f"{best.id}: mức vượt target giả định lớn nhất {max(best.goal_excess_bp) / 100:.2f}%. "
+                              "Biên Pareto xét thêm từng mức vượt target của scenario đã chọn cùng năm trục thiết kế.")
     elif ranking == "SYNC_FIRST":
         details_panel.caption("Đang chia theo SYNC. Bộ giải giảm tổng mức ảnh hưởng của các cạnh SYNC bị cắt trước, "
                               "sau đó giảm ASYNC giữ chung, rồi mới so điểm trọng số.")
@@ -597,6 +613,9 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         selected_ids.append(selected)
         candidates.append(choices[selected])
     plans = {best.id: best_plan, **{item.id: plan_graph(architecture, item) for item in candidates if item.id != best.id}}
+    if goals is not None:
+        for item in [best, *candidates]:
+            plans[item.id]["target_goals"] = goal_report(item, goals)
     for slot, item in zip(slots, candidates, strict=True):
         plans[item.id]["label"] = f"{slot} · {option(item)}"
     initial_slot = slots[candidates.index(best)] if best in candidates else slots[0]
@@ -622,8 +641,8 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
     }
     details = {item.id: candidate_costs(architecture, item, preferences) for item in candidates}
     dominated_by = {
-        item.id: next((other.id for other in result.ranked if other.vector != item.vector and
-                       all(a <= b for a, b in zip(other.vector, item.vector, strict=True))), None)
+        item.id: next((other.id for other in result.ranked if dominance_vector(other, ranking) != dominance_vector(item, ranking) and
+                       all(a <= b for a, b in zip(dominance_vector(other, ranking), dominance_vector(item, ranking), strict=True))), None)
         for item in candidates if item.id not in frontier_ids
     }
     scale = max(1, *(item.score(preferences) for item in candidates))
@@ -659,6 +678,7 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         "architecture": architecture.model_dump(mode="json"),
         "preferences": preferences.model_dump(mode="json"),
         "ranking": ranking,
+        "target_goal_policy": plans[best.id].get("target_goals"),
         "uncertainty_policy": "MINIMIZE_WEIGHTED_UPPER_BOUND" if conservative else "KNOWN_MODE_COSTS",
         "enumerated": result.enumerated,
         "feasible": None if large else len(result.feasible),
@@ -684,6 +704,7 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
                         "assignment": plans[item.id]["assignment"], "quantum_profiles": plans[item.id]["groups"],
                         "interaction_routing": plans[item.id]["interactions"],
                         "quality_profiles": plans[item.id]["quality_profiles"],
+                        "target_goals": plans[item.id].get("target_goals"),
                         "boundary_profiles": plans[item.id]["boundary_profiles"]}
                        for slot, item in zip(slots, candidates, strict=True)],
     }

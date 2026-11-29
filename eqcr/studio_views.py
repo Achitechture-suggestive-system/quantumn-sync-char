@@ -227,8 +227,13 @@ def candidate_card(slot, candidate, *, baseline, axes, weights, points, plan, na
         notes = f'<div class="qs-trade"><h4>So với A · {escape(baseline.id)} · {score_delta:+d} điểm</h4>'
         notes += f'<div class="qs-tags">{changes or tag("Cùng bộ chi phí")}</div></div>'
     if dominator:
-        notes += (f'<p class="qs-muted">Trong năm tiêu chí điểm thiết kế, {escape(dominator)} có ít nhất một chi phí thấp hơn '
+        criteria = "các mức vượt target và năm trục thiết kế" if plan.get("target_goals") else "năm tiêu chí điểm thiết kế"
+        notes += (f'<p class="qs-muted">Trong {criteria}, {escape(dominator)} có ít nhất một chi phí thấp hơn '
                   'và các chi phí còn lại bằng hoặc thấp hơn.</p>')
+    if goals := plan.get("target_goals"):
+        rows = "".join(f'<li><strong>{escape(row["scenario_id"])}</strong> · {row["bound_ms"]:g} / {row["target_ms"]:g} ms '
+                       f'· vượt +{row["positive_excess_basis_points"] / 100:.2f}%</li>' for row in goals["scenarios"])
+        notes += f'<div class="qs-trade"><h4>Target theo bound giả định</h4><ul>{rows}</ul><p class="qs-muted">Chưa đo vận hành.</p></div>'
     characteristics = [label for group in plan["groups"] for label in group["characteristics"]]
     if all(len(group["characteristics"]) == 1 for group in plan["groups"]) and len(set(characteristics)) == len(plan["groups"]):
         notes += '<p class="qs-muted">Ánh xạ đặc tính ↔ Quantum đạt 1:1.</p>'

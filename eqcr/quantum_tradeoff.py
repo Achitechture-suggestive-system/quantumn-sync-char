@@ -21,7 +21,7 @@ from .studio_semantics import ClauseReview
 Key = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32, pattern=r"^[A-Za-z][A-Za-z0-9_-]*$")]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Cost = Annotated[int, Field(ge=0, le=10)]
-Ranking = Literal["SYNC_FIRST", "CHARACTERISTIC_FIRST", "WEIGHTED"]
+Ranking = Literal["SYNC_FIRST", "CHARACTERISTIC_FIRST", "WEIGHTED", "QUALITY_TARGETS"]
 
 
 class InputModel(BaseModel):
@@ -266,6 +266,7 @@ class Candidate:
     async_seam: int
     characteristic_spread: int
     characteristic_mix: int
+    goal_excess_bp: tuple[int, ...] | None = None
 
     @property
     def vector(self) -> tuple[int, ...]:
@@ -425,7 +426,15 @@ def ranking_key(candidate: Candidate, weights: Preferences, ranking: Ranking) ->
         return (candidate.sync, candidate.async_seam, *weighted_order)
     if ranking == "CHARACTERISTIC_FIRST":
         return (candidate.characteristic_spread, candidate.characteristic_mix, *weighted_order)
+    if ranking == "QUALITY_TARGETS":
+        if candidate.goal_excess_bp is None:
+            raise ValueError("Thiếu chi phí target dự đoán của phương án.")
+        return (max(candidate.goal_excess_bp), sum(candidate.goal_excess_bp), *weighted_order)
     return weighted_order
+
+
+def dominance_vector(candidate, ranking):
+    return (*candidate.goal_excess_bp, *candidate.vector) if ranking == "QUALITY_TARGETS" else candidate.vector
 
 
 def analyze(architecture: Architecture, weights: Preferences, *, ranking: Ranking = "WEIGHTED", conservative: bool = False,
@@ -434,6 +443,12 @@ def analyze(architecture: Architecture, weights: Preferences, *, ranking: Rankin
     from .studio_evidence import ensure_current_evidence
 
     ensure_current_evidence(architecture)
+    goals = None
+    if ranking == "QUALITY_TARGETS":
+        from .studio_quality_goals import attach_goals, compile_goals
+        if conservative:
+            raise ValueError("Chọn riêng ưu tiên target hoặc biên trên mode; chưa hỗ trợ ghép hai chính sách.")
+        goals = compile_goals(architecture)
     if len(architecture.components) > 8:
         from .studio_cpsat import analyze_cpsat
 
@@ -445,14 +460,18 @@ def analyze(architecture: Architecture, weights: Preferences, *, ranking: Rankin
     for count, groups in enumerate(_partitions([item.id for item in architecture.components]), 1):
         candidate = _evaluate(architecture, profiles, rules, groups, count)
         if candidate is not None:
-            feasible.append(candidate)
+            feasible.append(attach_goals(candidate, goals) if goals is not None else candidate)
 
     # Lexicographic order puts every potential dominator before the vector it dominates.
     frontier_vectors = []
-    for vector in sorted({candidate.vector for candidate in feasible}):
+    for vector in sorted({dominance_vector(candidate, ranking) for candidate in feasible}):
         if not any(all(left <= right for left, right in zip(other, vector, strict=True)) for other in frontier_vectors):
             frontier_vectors.append(vector)
     eligible = set(frontier_vectors)
-    frontier = tuple(candidate for candidate in feasible if candidate.vector in eligible)
+    frontier = tuple(candidate for candidate in feasible if dominance_vector(candidate, ranking) in eligible)
     ranked = tuple(sorted(frontier, key=lambda item: ranking_key(item, weights, ranking)))
-    return Analysis(count, tuple(feasible), frontier, ranked)
+    report = ({"backend": "EXHAUSTIVE", "complete_feasible_set": True, "frontier_scope": "GLOBAL",
+               "status": "OPTIMAL" if feasible else "INFEASIBLE", "optimality_proven": bool(feasible),
+               "quality_policy": "STUDIO-CONDITIONAL-TARGET-GOALS@1", "frontier_dimensions": len(goals) + 5,
+               "measurement_status": "NOT_MEASURED"} if goals is not None else {})
+    return Analysis(count, tuple(feasible), frontier, ranked, report)

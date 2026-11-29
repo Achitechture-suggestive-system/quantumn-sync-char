@@ -47,6 +47,8 @@ Nếu hai NFR diễn đạt cùng một mục tiêu, mở **Review yêu cầu c�
 
 ## Quality scenario và dự đoán theo phương án
 
+**Target có thể tham gia tìm phương án.** Trong review scenario, bật **Dùng target dự đoán của scenario để xếp hạng**, xác nhận nguồn/giả định, rồi chọn **Ưu tiên target dự đoán** ở phần So sánh. Bộ nhỏ xét toàn bộ nghiệm; CP-SAT 9–50 tối ưu theo mức vượt target giả định lớn nhất, tổng mức vượt rồi điểm thiết kế. Target vẫn là mục tiêu mềm; các hard constraints giữ nguyên. Ca chuẩn bị 900→9.000 ms đổi lựa chọn P035→P011 với cùng 37 nghiệm. [Công thức, A/B/C, before/after, provenance và phạm vi chứng minh](docs/research/STUDIO_TARGET_OPTIMIZATION.md). Hướng mục tiêu tham chiếu tham khảo [Wierzbicki, 1980](https://link.springer.com/chapter/10.1007/978-3-642-48782-8_32); formula cụ thể là policy repo, chưa phải phép đo chất lượng.
+
 Mở **Quality scenario và dự đoán**, chọn NFR gốc, điền sáu phần scenario, scope chịu trách nhiệm và đường đi. Chọn adapter phản hồi tuần tự hoặc khôi phục toàn Quantum, nhập target theo quote nguồn và các bound thời gian đã gồm thời gian chờ. Ô trống giữ UNKNOWN. Phân biệt khai báo reviewer với dữ liệu chuẩn bị cho demo/kiểm thử.
 
 Bấm **Xác nhận scenario và tính lại** để lưu revision. Nếu bật đưa scope ISO vào phân nhóm, optimizer dùng ánh xạ mới. **Quality Profiles theo phương án** hiển thị scope→Quantum, target, dự đoán có điều kiện và từng đóng góp thời gian. Chọn A/B/C để đối chiếu với sơ đồ. Thứ hạng năm tiêu chí thiết kế và dự đoán chất lượng được ghi riêng; chưa có phép đo thì vẫn `NOT_MEASURED`. [Công thức, ví dụ và giới hạn](docs/research/STUDIO_QUALITY_SCENARIOS.md).

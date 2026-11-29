@@ -201,6 +201,7 @@ def test_ui_review_persists_scenario_allocation_and_prediction_trace(tmp_path, m
     widget("text_area", "Căn cứ và giới hạn của giả định thời gian").set_value("TEST ONLY assumed worst-case bounds, no observations")
     widget("selectbox", "Nguồn giả định thời gian").select("PREPARED_FIXTURE")
     widget("selectbox", "Nguồn quyết định scenario").select("PREPARED_FIXTURE")
+    widget("checkbox", "Dùng target dự đoán của scenario để xếp hạng").check()
     widget("text_area", "Lý do xác nhận scenario và phạm vi component").set_value("TEST ONLY scenario mapping")
     widget("checkbox", "Tôi khai báo các giá trị đã điền là giới hạn trên giả định, đã gồm thời gian chờ").check().run()
     widget("button", "Xác nhận scenario và tính lại").click().run()
@@ -208,6 +209,7 @@ def test_ui_review_persists_scenario_allocation_and_prediction_trace(tmp_path, m
     saved = load_checkpoint(view.session_state.studio_checkpoint)
     assert saved["event"]["action"] == "QUALITY_SCENARIO_REVIEW"
     assert saved["architecture"]["quality_scenarios"]
+    assert saved["architecture"]["quality_scenarios"][0]["use_for_ranking"] is True
     assert any(plan["quality_profiles"] for plan in captures[-1]["plans"])
     next(item for item in view.button if item.label.startswith("Chọn A")).click().run()
     assert not view.exception

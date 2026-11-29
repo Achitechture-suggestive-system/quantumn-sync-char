@@ -55,7 +55,13 @@
 | S22 | Ollama. **Structured Outputs**, tài liệu chính thức, truy cập 28/11/2026. [Docs](https://docs.ollama.com/capabilities/structured-outputs) | @3 đưa schema cả vào format và prompt theo khuyến nghị grounding. Đây là hướng dẫn API, không phải bài peer-reviewed hoặc bảo đảm entailment/accuracy. |
 | S23 | Saibo Geng, Martin Josifoski, Maxime Peyrard, Robert West. **Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning**. EMNLP 2023, 10932–10952. DOI `10.18653/v1/2023.emnlp-main.674`. [ACL Anthology](https://aclanthology.org/2023.emnlp-main.674/) | Tham khảo cấu trúc đầu ra phụ thuộc input. Repo dùng schema Ollama, chưa triển khai hoặc tái lập GCD của bài. Claim→frame và sentence spans là thiết kế repo; kết quả NLP của bài không phải metric Studio. |
 
-## Công thức và thuật toán hiện có
+## Nguồn cho mục tiêu tham chiếu — 29/11/2026
+
+| ID | Metadata và phần truy cập | Áp dụng và giới hạn |
+|---|---|---|
+| S24 | Andrzej P. Wierzbicki. **The Use of Reference Objectives in Multiobjective Optimization**. Trong G. Fandel, T. Gal (eds), *Multiple Criteria Decision Making Theory and Application*, LNEMS 177, 468–486, 1980. DOI `10.1007/978-3-642-48782-8_32`. [Springer](https://link.springer.com/chapter/10.1007/978-3-642-48782-8_32). Đã đọc metadata/summary preview chính thức, chưa có toàn văn. | Tham khảo cách dùng mục tiêu tham chiếu thay vì chỉ hệ số trọng số. Positive excess đã clip/ceil, max→sum→design, lưới thời gian và CP-SAT C3 là thiết kế repo; không nhận đã tái lập ASF đầy đủ hoặc được thừa hưởng định lý Pareto trên raw quality bounds. Không dùng kết quả của nguồn làm metric Studio. |
+
+## Công thức và các policy đang dùng
 
 Mốc A3 đã thêm frame và review mệnh đề, tách role/modality/effect, giữ nhãn ngoài nguồn của reviewer và guard nguồn/catalog/claim. Đây là thiết kế của repo tham khảo S09/S17, chưa phải triển khai parser EARS hoặc classifier của S18. Các lượt thật còn lỗi và bộ ca OC đã được dùng trong phát triển; chưa có đánh giá ngữ nghĩa độc lập. [Policy, raw-run evidence và giới hạn](STUDIO_CLAUSE_REVIEW.md).
 

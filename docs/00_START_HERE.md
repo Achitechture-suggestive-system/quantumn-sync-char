@@ -8,6 +8,8 @@ Rà soát hiện tại của Studio, các phép đối chứng và hướng nghi
 
 [Tiến độ từng gap](research/STUDIO_COMPLETION_STATUS.md), [bảng đối chiếu nguồn](research/STUDIO_SOURCE_LEDGER.md), [quality scenario có điều kiện](research/STUDIO_QUALITY_SCENARIOS.md) và [hợp đồng boundary/ownership cùng probe cục bộ](research/STUDIO_BOUNDARY_EVIDENCE.md) ghi các mốc triển khai tiếp theo và giới hạn đã kiểm tra.
 
+[Target NFR tham gia tối ưu](research/STUDIO_TARGET_OPTIMIZATION.md) mô tả mode tùy chọn, tìm kiếm exhaustive/CP-SAT, case 900→9.000 ms và ba thẻ trade-off. Mốc C3 có 370 tests qua; dữ liệu thời gian/case là PREPARED_FIXTURE, chưa đo chất lượng vận hành.
+
 [Review mệnh đề, phủ định và vai trò component](research/STUDIO_CLAUSE_REVIEW.md) mô tả prompt @2, các guard, proposal do reviewer bổ sung và phản hồi Ollama còn lỗi đã quan sát; không coi structured output là semantic accuracy.
 
 [Backend Studio 9–50 component](research/STUDIO_LARGE_BACKEND.md) ghi mã hóa bảo toàn năm trục, giới hạn thời gian, sửa xung đột có bảo vệ và benchmark tổng hợp. Các số lượng/Pareto cỡ lớn chỉ nói về tập đã tìm.

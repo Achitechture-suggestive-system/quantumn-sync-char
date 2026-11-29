@@ -26,7 +26,7 @@ def commit_revision(architecture: Architecture, event: dict, *, proposals: list[
         if event.get("action") != "HARD_RULE_POLICY_REVIEW":
             enforce_protected_rules(session.architecture, architecture)
         view = {"preferences": session.studio_weights.model_dump(mode="json"), "ranking": session.studio_ranking,
-                "conservative": session.get("studio_conservative", False),
+                "conservative": session.get("studio_conservative", False) if session.studio_ranking != "QUALITY_TARGETS" else False,
                 "time_limit_seconds": session.get("studio_search_seconds", 8),
                 "layout": session.studio_layout if layout is None else layout}
         identifier = save_checkpoint(architecture, event=event, parent=session.get("studio_checkpoint"), proposals=items, view=view)

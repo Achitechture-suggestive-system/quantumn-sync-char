@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
+from math import isfinite
+
 import streamlit as st
 
 from .models import Scenario, SourceRef
@@ -19,8 +22,14 @@ PART_LABELS = {"stimulus_source": "Nguồn kích thích", "stimulus": "Kích th�
 
 def optional_number(value: str) -> float | None:
     try:
-        return float(value.strip().replace(",", ".")) if value.strip() else None
-    except ValueError as exc:
+        if not value.strip():
+            return None
+        exact = Decimal(value.strip().replace(",", "."))
+        parsed = float(exact)
+        if not isfinite(parsed) or Decimal(str(parsed)) != exact:
+            raise ValueError("Giá trị không giữ được trong dạng số lưu trữ.")
+        return parsed
+    except (ValueError, InvalidOperation, OverflowError) as exc:
         raise ValueError("Nhập số thập phân hoặc để trống khi chưa biết giá trị.") from exc
 
 
@@ -122,6 +131,10 @@ def show_scenario_review(architecture: Architecture) -> None:
         rationale = st.text_area("Lý do xác nhận scenario và phạm vi component", max_chars=1000)
         allocate = st.checkbox("Đưa characteristic và scope chịu trách nhiệm vào phân nhóm", value=True)
         st.caption("Khi bật, xác nhận sẽ thay ánh xạ cùng characteristic của NFR này bằng scope đang chọn.")
+        use_for_ranking = st.checkbox("Dùng target dự đoán của scenario để xếp hạng", value=saved.use_for_ranking if saved else False,
+                                      key=f"{prefix}_ranking")
+        st.caption("Bật khi đã review target là giới hạn tối đa (≤). Sau review, chọn Ưu tiên target dự đoán ở phần So sánh phương án. Target là mục tiêu mềm theo bound giả định; "
+                   "không trở thành hard constraint hoặc phép đo chất lượng. Cần đủ bound và độ chính xác 0,001 ms.")
         if st.button("Xác nhận scenario và tính lại", disabled=not acknowledged or label is None or not path or not responsible):
             try:
                 from .studio_scenarios import review_scenario
@@ -137,6 +150,7 @@ def show_scenario_review(architecture: Architecture) -> None:
                     source_digest=source.input_digest(), catalog_digest=catalog_digest(architecture), characteristic=label,
                     component_path=path, responsible_component_ids=responsible, metric=metric,
                     target_value=optional_number(threshold), target_unit=unit, completion=completion,
+                    use_for_ranking=use_for_ranking,
                     assumptions=TimingAssumptions(provenance=assumption_origin, semantics="ASSUMED_UPPER_BOUND_INCLUDING_WAIT",
                                                    component_ms={key: optional_number(value) for key, value in bounds.items()},
                                                    **{key: optional_number(value) for key, value in parameters.items()}, rationale=assumption_note),
@@ -182,7 +196,8 @@ def show_prediction_comparison(candidates, plans) -> None:
     with st.expander("Quality Profiles theo phương án", expanded=True):
         st.caption("Dự đoán có điều kiện theo các giả định đã review. Chưa có measurement và không gán quality PASS. "
                    "Biên trên vượt ngưỡng chưa chứng minh độ trễ thực tế sẽ vượt ngưỡng.")
-        st.caption("Thứ hạng và Pareto phía trên dùng năm tiêu chí điểm thiết kế. Profile là thông tin bổ sung để review lựa chọn.")
+        st.caption("Ưu tiên target dự đoán dùng mức vượt target của các scenario đã chọn cùng năm trục thiết kế. "
+                   "Các ưu tiên khác vẫn dùng năm trục thiết kế. Profile ghi giả định và đóng góp để đối chiếu lựa chọn.")
         st.dataframe([{"Phương án": f"{slot} · {profile['candidate_id']}", "Scenario": profile["scenario_id"],
                        "NFR": profile["source_id"], "Characteristic": profile["characteristic"],
                        "Quantum chịu trách nhiệm": ", ".join(profile["quanta"]),

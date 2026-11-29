@@ -1,5 +1,12 @@
 # Nhật ký publish GitHub
 
+## Bản LaTeX kết hợp độc lập với báo cáo cũ — 2026-11-30
+
+- `48c61af409ed81a418eca654944039cde5235998` (`docs(report): combine initial component analysis with Quantum research`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [CI 46289781770](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46289781770) completed success: 370 tests và compile.
+- Báo cáo mới 38 trang A4, 37 nguồn đều được cite; build XeLaTeX/Biber, sáu font nhúng/Unicode, log/text và render 38 trang qua. PDF SHA-256 `00006833dc385f3ba290c5419c46c8ffe8be81a283c3abfc74eb98b8ff35b011`. Hash của `.tex`, `.bib`, script, README và PDF cũ đều giữ nguyên byte.
+- Snapshot upstream DACN `06c7a24836fb2d2fbb7872d019aa5038ae761e31` chỉ đọc trong build; CI upstream 755 qua/5 skipped được dẫn riêng. Harness đọc gold viết tay và mô phỏng policy, không gọi LLM, tạo human labels hoặc nhận là importer UI. Các input/result/sidecar/manifest sinh ra và bản clone/PDF/log/render không stage. [Cách tái lập và phạm vi claim](../integrated-report/README.md).
+- Chỉ push feature, không push main/force hoặc sửa lịch sử. Remote main quan sát khi publish là `b087b19cf82ddb8cd0699c453859c3d2102a57af`; tag P0 vẫn `02531985dd915318fc7a30f800c6b17bf9e6f95f`. Commit tài liệu kế tiếp này ghi SHA/CI đã tồn tại, không điền trước SHA của chính nó.
+
 ## Báo cáo LaTeX, công thức và kết quả nghiên cứu — 2026-11-29
 
 - `68bb571d958b5181aa2c271a3774196129e0c126` (`docs(report): add Vietnamese research report with full mathematical model`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [CI 46284675143](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46284675143) completed success: 370 tests và compile.

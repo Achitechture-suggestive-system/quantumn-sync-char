@@ -1,5 +1,12 @@
 # Changelog
 
+## Báo cáo kết hợp initial component và Quantum — 2026-11-30
+
+- Commit `48c61af409ed81a418eca654944039cde5235998` thêm bộ LaTeX mới trong `docs/integrated-report/`, không sửa báo cáo cũ. Bản PDF 38 trang, 37 nguồn, 58 equation và 10 align environments nối BA → operation/workflow → component/review → contract bàn giao → Quantum, constraints, characteristics, trade-off và Quality Profiles.
+- Đọc snapshot DACN `06c7a24`, mã/ADR/gold/report và CI: phân biệt dependency với mode, data logic với policy kho, quality kind với ISO và accept revision với xác nhận từng evidence. Bảng biking2 là số liệu tác giả công bố từ LLM judges, chưa tái kiểm raw; không là accuracy của chuỗi kết hợp.
+- Harness clinic đọc bảy source files ở đúng SHA và gọi optimizer hiện có: preview 5/5 nghiệm; before/after 3/5 nghiệm, mode REL2 đổi leader P004→P002. Mọi mode/ISO/isolation input thêm là PREPARED_FIXTURE, 0 call LLM/human decision mới; REL3 và R5 còn ngoài xác nhận được giữ trong sidecar. [Nguồn, công thức và tái lập](../integrated-report/README.md).
+- Build, bibliography/font/glyph/log/text checks và render toàn bộ 38 trang qua; năm file của báo cáo cũ khớp hash trước/sau. [CI 46289781770](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46289781770) success, 370 tests và compile. Không đổi ứng dụng, prompt, fixture P0 hoặc raw runs.
+
 ## Báo cáo nghiên cứu LaTeX tiếng Việt — 2026-11-29
 
 - Commit `68bb571d958b5181aa2c271a3774196129e0c126` thêm báo cáo 26 trang A4, 31 tài liệu tham khảo và nguồn `.tex`/`.bib` tự đủ để biên dịch. Văn bản giải thích input/output, mười bước logic Studio, nguồn LLM/fixture/review, toàn bộ năm chi phí, hard constraints, Pareto/ranking, UNKNOWN, repair, CP-SAT và target integer; có phép tính P031/P011/P035 cùng kết quả trước–sau.

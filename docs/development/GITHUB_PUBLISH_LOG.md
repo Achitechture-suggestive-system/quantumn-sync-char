@@ -1,5 +1,13 @@
 # Nhật ký publish GitHub
 
+## Giao diện demo Quantum Studio — 2026-11-30
+
+- Implementation `48db4d4696f0756db8b3fa914fb528afb6102ad1` (`feat(ui): redesign Quantum Studio demo workspace`) đã push `feat/quantum-tradeoff-workbench`; `git ls-remote` trả đúng SHA.
+- [Python CI 46389040335](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46389040335) completed success; log ghi 370 tests passed trong 30.23 giây, compile `app.py research_app.py eqcr tests` qua. Local có 370 regression tests qua, 42 tests UI/extraction/semantics liên quan qua sau chỉnh cuối, compile và diff check qua.
+- Kiểm tra browser thật ở 1440 × 1000 và 400 × 900; đổi B cập nhật P011 trên canvas/hồ sơ, Ticket Creation hiện Q1 trong truy vết. Khôi phục viewport ban đầu và giữ tab localhost mở cho người dùng. Không tạo annotation/inference mới; phản hồi model đã có trong phiên vẫn nguyên trạng chờ review.
+- Mười file implementation/hướng dẫn được stage theo đường dẫn cụ thể; staged diff và secret-pattern scan qua. Raw run, checkpoint, output/PDF, môi trường và credential không stage. Báo cáo LaTeX và backend tối ưu không thay đổi.
+- Remote main `b087b19cf82ddb8cd0699c453859c3d2102a57af`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` giữ nguyên. Commit tài liệu kế tiếp này chỉ ghi SHA/CI đã tồn tại, không điền trước SHA của chính nó.
+
 ## English edition giữ nguyên hai bản tiếng Việt — 2026-11-30
 
 - `e2cbdaa3abec09be801fbb330f6454f25b99922f` (`docs(report): add complete English edition of combined research`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [CI 46291687538](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46291687538) completed success, 370 tests và compile.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Thiết kế lại giao diện demo Quantum Studio — 2026-11-30
+
+- `48db4d4696f0756db8b3fa914fb528afb6102ad1` sắp xếp đầu trang thành ba lối đi: đầu vào, LLM/review và chọn Quantum. Đồng bộ màu xanh dương, chữ, nút, thẻ, trạng thái chọn và canvas input/output; giữ công thức, prompt, dữ liệu và hard constraints.
+- Các nút ưu tiên hiện trực tiếp; ma trận và tùy chọn nâng cao mở khi cần. Phản hồi Ollama có thẻ metadata riêng, oracle/lịch sử được chuyển xuống khu vực kiểm chứng. Không tạo inference hoặc quyết định human review mới trong mốc UI.
+- Local: 370 tests qua, compileall qua; sau chỉnh trình bày cuối chạy lại 42 tests Studio liên quan đều qua. Browser 1440/400 px qua; chọn B vẽ P011 và Ticket Creation truy về Q1; phiên qwen3:4b cũ và proposal chờ review được giữ.
+- [CI 46389040335](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46389040335) trên đúng commit implementation success, 370 tests và compile. [Cách bấm và phạm vi kiểm chứng](../demo/STUDIO_UI_REDESIGN.md). Chỉ push feature; main và tag P0 không đổi.
+
 ## Bản tiếng Anh của báo cáo kết hợp — 2026-11-30
 
 - Commit `e2cbdaa3abec09be801fbb330f6454f25b99922f` thêm bộ nguồn/PDF tiếng Anh riêng ở `docs/integrated-report-en/`: 35 trang A4, cùng 15 phần chính, ba phụ lục và 37 nguồn với bản kết hợp tiếng Việt. Giữ đủ 68 khối công thức; chỉ dịch hai đoạn giải thích nằm trong toán, không đổi phép tính hoặc số liệu.

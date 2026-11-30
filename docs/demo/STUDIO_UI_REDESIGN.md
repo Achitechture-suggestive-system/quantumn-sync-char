@@ -28,6 +28,7 @@ Header có ba lối đi nhanh thay cho danh sách nhiều công cụ ngang hàng
 ## Kiểm chứng đã thực hiện
 
 - Toàn bộ regression: **370 tests passed**; compileall qua. Sau lần tinh chỉnh trình bày cuối, chạy lại ba nhóm kiểm tra Studio trade-off, extraction và semantics: **42 tests passed**.
+- [CI 46389040335](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46389040335) trên implementation `48db4d4696f0756db8b3fa914fb528afb6102ad1`: success, 370 tests qua và compile qua.
 - Browser ở 1440 × 1000: input/output nằm cạnh nhau; chọn B làm đầu ra, thẻ đang vẽ và hồ sơ truy vết đồng thời đổi sang **B · P011**. Bấm Ticket Creation ở đầu ra cho thấy **P011 → Q1** ở input và **Q1** trong truy vết.
 - Browser ở 400 × 900: header, điều hướng và ba lối đi nhanh xếp lại; document width 400 px, main width 390 px, không có tràn ngang toàn trang. Canvas giữ cách xếp một cột ở màn hình hẹp. Đã khôi phục kích thước trình duyệt ban đầu sau kiểm tra.
 - Phần Ollama hiển thị đúng run có sẵn trong phiên: `studio-extraction-34e8218440934beeabb7489a78c03727`, qwen3:4b, một proposal, 125 token. Proposal NFR-01 vẫn `REVIEW_REQUIRED`. Việc kiểm tra giao diện lần này không tạo lượt inference hoặc quyết định review mới.

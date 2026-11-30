@@ -1,5 +1,11 @@
 # Nhật ký publish GitHub
 
+## Báo cáo benchmark mẫu — 2026-11-30
+
+- Tài liệu LaTeX/README commit `0ff6c4f8dc153ccc06cf5037ad92bfdb8c693f07` đã push vào `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [CI 46444735201](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46444735201) completed success; regression/P1 tests và compile đều qua.
+- Bản report build bằng XeLaTeX/Biber: 29 trang, 34/34 nguồn; render đủ trang và kiểm kỹ benchmark trang 17–19. PDF SHA-256 `66f046641bd894709c38223a788e11e9fb43f3fdb657b48f2342401aa7b193ba`. Không đưa PDF/log/render/raw run vào Git.
+- Trước publish, staged diff/secret scan qua và chỉ gồm report/docs. Remote `main` `b087b19cf82ddb8cd0699c453859c3d2102a57af` cùng tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` giữ nguyên; không force-push.
+
 ## Kết quả benchmark LLM và bộ giải toán — 2026-11-30
 
 - Code/harness commit `11b1390ac78c2a9ece83b3b20e2d5eee4ccb03ac` đã push trên `feat/quantum-tradeoff-workbench`; remote branch khớp SHA. [GitHub Actions 46441854942](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46441854942) completed success, regression/P1 suite và compile qua. Local full pytest: 394 passed; compileall qua.

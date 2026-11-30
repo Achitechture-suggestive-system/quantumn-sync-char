@@ -1,5 +1,11 @@
 # Changelog
 
+## Công bố kết quả benchmark và cập nhật báo cáo — 2026-11-30
+
+- Commit `0ff6c4f8dc153ccc06cf5037ad92bfdb8c693f07` cập nhật báo cáo LaTeX tiếng Việt, bib, hướng dẫn build/QA và trang bắt đầu; [CI 46444735201](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46444735201) success trên đúng SHA.
+- Bản PDF kiểm được có 29 trang A4 và 34 nguồn được cite; nguồn phương pháp mới chỉ giải thích candidate generation và giới hạn benchmark, không được dùng để suy ra semantic accuracy. Render đủ 29 trang, đọc lại cụm benchmark; không stage PDF/raw runs.
+- Kết quả nội dung gồm 6 development, hai test đã chọn và 44 API request; GPU chạm 82°C nên test L5-N50 dừng trước prompt. Mọi nhãn người dùng/semantic gold vẫn chưa có. [PDF QA và hash](../report/README.md).
+
 ## Benchmark mẫu LLM và tối ưu toán học — 2026-11-30
 
 - Commit `11b1390ac78c2a9ece83b3b20e2d5eee4ccb03ac` thêm runner corpus đóng băng, oracle độc lập cỡ nhỏ, phép chạy L1/L5, seed/CP-SAT và stop theo telemetry GPU. [CI 46441854942](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46441854942) success; regression cục bộ 394 tests và compileall qua.

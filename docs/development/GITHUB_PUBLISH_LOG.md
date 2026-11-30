@@ -1,5 +1,12 @@
 # Nhật ký publish GitHub
 
+## Protocol đề xuất cho benchmark hai hướng — 2026-11-30
+
+- `901ae0dd56f958634a255b630bc6807ebd64470f` (`docs(research): define LLM and mathematical partition benchmark plan`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [Python CI 46407150470](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46407150470) completed success: 386 tests và compile.
+- Hai file tài liệu được stage cụ thể; link/fence/math checks, split/budget arithmetic, CLI `--help`, staged diff và secret-pattern scan qua. Nguồn phương pháp được đối chiếu từ PMLR, Dagstuhl, OR-Tools, bài tác giả Dolan–Moré và JMLR; cấu hình corpus/budget là đề xuất của dự án.
+- Đây là lập kế hoạch, chưa tạo 36 core/6 diagnostic, runner LLM hàng loạt hoặc oracle E0 mới; không có benchmark/inference/annotation/semantic metric mới. Không stage runs, không đổi báo cáo cũ hoặc ứng dụng.
+- Main `b087b19cf82ddb8cd0699c453859c3d2102a57af`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` giữ nguyên khi push. Commit tài liệu kế tiếp này ghi SHA/CI đã tồn tại, không điền trước SHA của chính nó.
+
 ## Phân hoạch do local LLM sinh trực tiếp — 2026-11-30
 
 - Implementation `21f0e23d26404f8e6e1da7e99c372c03bd1e589f` (`feat(studio): generate Quantum partitions directly with local LLM`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [Python CI 46393879610](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46393879610) completed success: 386 tests và compile.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Kế hoạch benchmark LLM và toán — 2026-11-30
+
+- `901ae0dd56f958634a255b630bc6807ebd64470f` thêm [protocol đề xuất](../research/LLM_VS_MATH_BENCHMARK_PLAN.md): 36 core cases mới và 6 diagnostic, split 6/6/24, oracle độc lập cỡ nhỏ, H0/exhaustive/CP-SAT/L1/L5, chỉ số feasibility/diversity/gap/Pareto/runtime, ngân sách và lộ trình B0–B6.
+- Phân biệt optimum đã chứng minh với best-known/FOUND_POOL, radix bound với scalar J, raw LLM với human correction, formal correctness với semantic labels; benchmark hiện có chỉ là synthetic backend runner. Không thêm CLI giả hoặc chạy inference/test corpus mới trong mốc kế hoạch.
+- Kiểm link Markdown, fence/math block, phép đếm split/budget, `benchmark_studio_backend.py --help`, diff/secret scan qua. [CI 46407150470](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46407150470) trên commit kế hoạch success, 386 tests và compile. Chỉ đổi tài liệu, không đổi app hoặc artifacts.
+
 ## LLM trả trực tiếp các nhóm Quantum — 2026-11-30
 
 - `21f0e23d26404f8e6e1da7e99c372c03bd1e589f` thêm nhánh component diagram → Ollama → group payload → kiểm hard constraints/chấm điểm → canvas, interaction và quality profiles. Nút chính **Phân tích Quantum bằng LLM** gửi bản đang chỉnh, nguồn Bộ giải được giữ riêng. Không đưa nhóm Pxxx vào pool LLM hoặc tự sửa group lỗi.

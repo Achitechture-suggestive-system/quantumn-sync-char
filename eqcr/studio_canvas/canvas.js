@@ -616,6 +616,7 @@ function renderOutput() {
     area.replaceChildren();
     area.className = plan ? "quanta" : "empty";
     if (!plan) area.textContent = options.review_required ? "Cần review lại căn cứ nguồn trước khi tạo Quantum."
+        : options.partition_source === "LLM" ? "Chưa có phương án nhóm hợp lệ từ LLM cho sơ đồ này. Chạy lại hoặc review đề xuất; không tự dùng nhóm của bộ giải."
         : options.no_solution ? "Bộ ràng buộc hiện tại không có phương án khả thi." : "Quantum sẽ xuất hiện tại đây.";
     if (plan) {
         const names = new Map(options.model.components.map(item => [item.id, item.name]));
@@ -772,7 +773,7 @@ $("arrange").onclick = () => {
     render();
     emit("layout", {layout: positions});
 };
-$("analyze").onclick = () => {
+function submitAnalysis(action) {
     setMessage("Đang phân tích…");
     const submitted = clone(model);
     for (const component of submitted.components) {
@@ -781,8 +782,10 @@ $("analyze").onclick = () => {
                 component.characteristics.includes(label) && ids.length)
         );
     }
-    emit("analyze", {model: submitted, layout: positions});
-};
+    emit(action, {model: submitted, layout: positions});
+}
+$("analyze").onclick = () => submitAnalysis("analyze");
+$("analyze-llm").onclick = () => submitAnalysis("analyze_llm");
 new ResizeObserver(scheduleWires).observe(document.body);
 new ResizeObserver(scheduleWires).observe(outputGraph);
 window.addEventListener("message", event => {

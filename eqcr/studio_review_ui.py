@@ -20,7 +20,7 @@ from .studio_views import inference_receipt
 
 
 def commit_revision(architecture: Architecture, event: dict, *, proposals: list[dict] | None = None,
-                    layout: dict | None = None) -> bool:
+                    layout: dict | None = None, view_updates: dict | None = None) -> bool:
     session = st.session_state
     items = session.get("studio_live_proposals", []) if proposals is None else proposals
     try:
@@ -29,7 +29,10 @@ def commit_revision(architecture: Architecture, event: dict, *, proposals: list[
         view = {"preferences": session.studio_weights.model_dump(mode="json"), "ranking": session.studio_ranking,
                 "conservative": session.get("studio_conservative", False) if session.studio_ranking != "QUALITY_TARGETS" else False,
                 "time_limit_seconds": session.get("studio_search_seconds", 8),
-                "layout": session.studio_layout if layout is None else layout}
+                "layout": session.studio_layout if layout is None else layout,
+                "quantum_run": session.get("studio_quantum_run"), "quantum_reviews": session.get("studio_quantum_reviews", {}),
+                "quantum_source": session.get("studio_quantum_source", "SOLVER")}
+        view.update(view_updates or {})
         identifier = save_checkpoint(architecture, event=event, parent=session.get("studio_checkpoint"), proposals=items, view=view)
     except (OSError, ValueError) as exc:
         st.error(f"Chưa lưu được phiên. {exc}")
@@ -198,6 +201,10 @@ def restore_session() -> None:
             st.session_state[f"studio_weight_{field}"] = value
         st.session_state.studio_layout = saved_view.get("layout", {})
         st.session_state.studio_last_inference = None
+        st.session_state.studio_quantum_run = saved_view.get("quantum_run")
+        st.session_state.studio_quantum_reviews = saved_view.get("quantum_reviews", {})
+        st.session_state.studio_quantum_source = saved_view.get("quantum_source", "SOLVER")
+        st.session_state.studio_quantum_error = ""
         st.session_state.studio_analyzed = True
         st.session_state.editor_version += 1
         st.session_state.studio_canvas_commit = st.session_state.get("studio_canvas_commit", 0) + 1

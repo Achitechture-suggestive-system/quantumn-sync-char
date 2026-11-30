@@ -32,6 +32,8 @@ from eqcr.studio_boundary_ui import show_boundary_outputs, show_boundary_review
 from eqcr.studio_semantic_ui import show_confirmed_clauses
 from eqcr.studio_semantics import clause_reviews
 from eqcr.studio_uncertainty import cases_are_current, conservative_order, score_bounds
+from eqcr.studio_quantum_llm import analyze_proposals, effective_proposals, run_is_current
+from eqcr.studio_partition_ui import run_quantum_analysis, show_partition_controls, show_partition_review
 from eqcr.studio_views import (
     candidate_card, conflict_evidence, constraint_cards, constraint_subject, cost_matrix, diagram_header, interaction_cards,
     iso_evidence, iso_route_preview, quantum_cards, requirement_cards, review_receipt, section_heading,
@@ -516,14 +518,26 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
     uncertain = any(edge.mode == "UNKNOWN" for edge in architecture.interactions)
     conservative = uncertain and ranking != "QUALITY_TARGETS" and st.checkbox("Ưu tiên chi phí biên trên khi còn bất định", key="studio_conservative")
     large = len(architecture.components) > 8
+    llm_mode = replay is None and st.session_state.get("studio_quantum_source") == "LLM"
+    limited = large or llm_mode
     if large:
         st.session_state.setdefault("studio_search_seconds", 8)
         limit = st.slider("Thời hạn tìm phương án (giây)", 1, 30, key="studio_search_seconds")
     else:
         limit = 8
     with st.spinner("Đang tìm phương án theo ràng buộc và năm trục chi phí…", show_time=large):
-        result = calculate(architecture, preferences, ranking, conservative, limit)
+        if llm_mode:
+            run = st.session_state.get("studio_quantum_run")
+            if not run_is_current(architecture, run):
+                st.warning("Chưa có lượt LLM phân chia Quantum cho đúng phiên bản sơ đồ này. Bấm Đề xuất Quantum bằng Ollama. Không dùng bộ giải để lấp kết quả LLM.")
+                return [], False, None
+            result = analyze_proposals(architecture, run, preferences, ranking, st.session_state.get("studio_quantum_reviews", {}))
+        else:
+            result = calculate(architecture, preferences, ranking, conservative, limit)
     if not result.ranked:
+        if llm_mode:
+            st.warning("NO_VALID_PROPOSALS · LLM chưa đưa ra nhóm hợp lệ hoặc các nhóm đã bị từ chối. Đây không phải chứng minh INFEASIBLE. Review hoặc chạy lại LLM; không bổ sung nhóm từ fixture/bộ giải.")
+            return [], False, None
         if large:
             st.error("INFEASIBLE · Closure của các quy tắc cùng Quantum xung đột với một yêu cầu khác Quantum.")
         else:
@@ -532,15 +546,19 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         with details_panel:
             show_conflict_repairs(architecture, preferences, ranking, can_apply=replay is None)
         return [], True, None
-    if large:
+    if llm_mode:
+        st.info(f"Nhóm do {run['model']} đề xuất trực tiếp từ sơ đồ · {len(run['proposals'])} bản nháp, {len(result.feasible)} phân hoạch qua kiểm tra. Chi phí do mã xác định tính lại; Pareto chỉ trong tập LLM, chưa chứng minh tối ưu hoặc độ đúng ngữ nghĩa.")
+    elif large:
         details_panel.caption(f"CP-SAT {result.search['solver_version']} · mục tiêu chính {result.search['primary_status']} · "
                               f"{result.search['elapsed_seconds']:.2f} giây. Chi phí được tính lại bằng Python và hard constraints được kiểm cho từng phương án.")
         details_panel.caption("Tập ứng viên gồm nghiệm từ các mục tiêu tìm kiếm và seed hợp lệ. Chưa liệt kê mọi nghiệm hoặc Pareto toàn cục. "
                               "Chứng minh tối ưu chỉ áp dụng chi phí chính khi OPTIMAL; tie theo số nhóm/ID và so Pareto được giới hạn trong tập đã tìm.")
     robust = conservative_order(architecture, result.feasible, preferences) if conservative else ()
     best = robust[0] if conservative else result.ranked[0]
-    if conservative:
-        details_panel.caption(("Đang chọn biên trên thấp nhất trong tập đã tìm; trạng thái chứng minh của mục tiêu chính ghi phía trên. " if large else
+    if llm_mode:
+        details_panel.caption("Xếp hạng các phân hoạch LLM đã qua kiểm tra theo ưu tiên hiện tại; không tìm thêm phân hoạch. Trọng số được tính lại khi bạn thay ưu tiên.")
+    elif conservative:
+        details_panel.caption(("Đang chọn biên trên thấp nhất trong tập đã tìm; trạng thái chứng minh của mục tiêu chính ghi phía trên. " if limited else
                                "Đang giảm chi phí biên trên theo trọng số trên toàn bộ phương án thỏa ràng buộc cứng. ") +
                               "Nhãn Pareto và ma trận năm trục bên dưới dựa trên các cạnh đã xác định mode.")
     elif ranking == "QUALITY_TARGETS":
@@ -550,7 +568,7 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         details_panel.caption("Đang chia theo SYNC. Bộ giải giảm tổng mức ảnh hưởng của các cạnh SYNC bị cắt trước, "
                               "sau đó giảm ASYNC giữ chung, rồi mới so điểm trọng số.")
         if best.sync:
-            details_panel.info(f"Chi phí SYNC {'của phương án đang xếp đầu' if large else 'thấp nhất qua ranh giới'} là {best.sync} với các ràng buộc đang bật.")
+            details_panel.info(f"Chi phí SYNC {'của phương án đang xếp đầu' if limited else 'thấp nhất qua ranh giới'} là {best.sync} với các ràng buộc đang bật.")
     elif ranking == "CHARACTERISTIC_FIRST":
         details_panel.caption("Đang chia theo characteristics. Bộ giải giảm đặc tính rải nhiều Quantum trước, "
                               "sau đó giảm trộn đặc tính trong một Quantum, rồi mới so điểm trọng số.")
@@ -562,9 +580,9 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
     best_bounds = score_bounds(architecture, best, preferences)
     best_cost = f"{best_bounds.lower}–{best_bounds.upper}" if uncertain else str(best.score(preferences))
     for column, (label, value) in zip(summaries, (
-        ("Bộ giải" if large else "Đã xét", "CP-SAT" if large else result.enumerated),
-        ("Khả thi đã tìm" if large else "Khả thi", len(result.feasible)),
-        ("Không trội trong tập đã tìm" if large else "Trên biên Pareto", len(result.frontier)), ("Xếp đầu", f"{best.id} · {best_cost} điểm"),
+        ("Nguồn nhóm" if llm_mode else "Bộ giải" if limited else "Đã xét", "LLM" if llm_mode else "CP-SAT" if limited else result.enumerated),
+        ("Khả thi trong tập LLM" if llm_mode else "Khả thi đã tìm" if large else "Khả thi", len(result.feasible)),
+        ("Không trội trong tập LLM" if llm_mode else "Không trội trong tập đã tìm" if large else "Trên biên Pareto", len(result.frontier)), ("Xếp đầu", f"{best.id} · {best_cost} điểm"),
     ), strict=True):
         column.metric(label, value)
     if uncertain:
@@ -582,11 +600,11 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
     frontier_ids = {item.id for item in result.frontier}
 
     def option(candidate: Candidate) -> str:
-        status = ("Không trội trong tập tìm" if candidate.id in frontier_ids else "Đã có phương án trội") if large else "Pareto" if candidate.id in frontier_ids else "Ngoài Pareto"
+        status = ("Không trội trong tập tìm" if candidate.id in frontier_ids else "Đã có phương án trội") if limited else "Pareto" if candidate.id in frontier_ids else "Ngoài Pareto"
         return f"{candidate.id} · {len(candidate.groups)} Quantum · {status}"
 
     with st.expander("Tùy chọn tập ứng viên"):
-        show_all = st.checkbox("Cho chọn từ toàn bộ tập khả thi đã tìm" if large else "Cho chọn từ toàn bộ phương án khả thi")
+        show_all = st.checkbox("Cho chọn từ toàn bộ tập khả thi đã tìm" if limited else "Cho chọn từ toàn bộ phương án khả thi")
     default_order = sorted(result.frontier, key=lambda item: ranking_key(item, Preferences(), "WEIGHTED"))
     initial_left = default_order[0]
     defaults = list(dict.fromkeys([initial_left, best, *default_order]))[:3]
@@ -596,9 +614,9 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
     options = other_feasible if show_all else list(dict.fromkeys([*result.ranked, *defaults]))
     choices = {item.id: item for item in options}
     if len(defaults) < 3:
-        details_panel.info(f"{'Đang có' if large else 'Chỉ có'} {len(defaults)} phương án khả thi {'trong tập đã tìm' if large else 'theo ràng buộc hiện tại'}.")
+        details_panel.info(f"{'Đang có' if limited else 'Chỉ có'} {len(defaults)} phương án khả thi {'trong tập đã tìm' if limited else 'theo ràng buộc hiện tại'}.")
     elif any(item.id not in frontier_ids for item in defaults):
-        details_panel.caption(("Biên không trội trong tập đã tìm" if large else "Biên Pareto") + " có ít hơn ba phương án. Studio bổ sung phương án khả thi ngoài biên để so sánh.")
+        details_panel.caption(("Biên không trội trong tập đã tìm" if limited else "Biên Pareto") + " có ít hơn ba phương án. Studio bổ sung phương án khả thi ngoài biên để so sánh.")
     if not conservative and ranking == "WEIGHTED" and best.id != initial_left.id:
         details_panel.info(f"Ưu tiên hiện tại đổi phương án xếp đầu từ {initial_left.id} sang {best.id} · {initial_left.score(preferences)} → {best.score(preferences)} điểm với cùng bộ trọng số.")
     generation = st.session_state.editor_version
@@ -615,6 +633,16 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         selected_ids.append(selected)
         candidates.append(choices[selected])
     plans = {best.id: best_plan, **{item.id: plan_graph(architecture, item) for item in candidates if item.id != best.id}}
+    if llm_mode:
+        rows = {row["id"]: row for row in effective_proposals(architecture, run, st.session_state.get("studio_quantum_reviews", {}))}
+        for identifier, plan in plans.items():
+            row = rows[identifier]
+            plan["partition_lineage"] = {"run_id": run["id"], "proposal_id": identifier,
+                "model": run["model"], "input_digest": run["input_digest"], "origin": row["partition_origin"],
+                "review_status": row["review_status"], "rationale": row["payload"]["rationale"],
+                "review_decision": st.session_state.get("studio_quantum_reviews", {}).get(identifier),
+                "generation_focus": row.get("generation_focus"), "focus_provenance": row.get("focus_provenance"),
+                "tradeoff": row["payload"]["tradeoff"], "evidence_ids": row["payload"]["evidence_ids"]}
     if goals is not None:
         for item in [best, *candidates]:
             plans[item.id]["target_goals"] = goal_report(item, goals)
@@ -652,7 +680,7 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         candidate_card(slot, item, baseline=baseline, axes=AXES, weights=axis_weights, points=details[item.id],
                        plan=plans[item.id], names=names, ranked=item.id == best.id, frontier=item.id in frontier_ids,
                        displayed=item.id == active_id, dominator=dominated_by.get(item.id), scale=scale,
-                       interval=intervals[item.id] if uncertain else None, frontier_scope="FOUND_POOL" if large else "GLOBAL")
+                       interval=intervals[item.id] if uncertain else None, frontier_scope="FOUND_POOL" if limited else "GLOBAL")
         for slot, item in zip(slots, candidates, strict=True)
     )
     details_panel.html(f'<div class="qs-candidate-grid">{cards}</div>')
@@ -665,6 +693,8 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
 
     comparison = {
         "status": "PROPOSED_NOT_VERIFIED",
+        "partition_generation": {"origin": "LLM_PROPOSAL_POOL" if llm_mode else "DETERMINISTIC_TRANSFORMATION",
+                                 "run_id": run["id"] if llm_mode else None, "model": run["model"] if llm_mode else None},
         "quality_standard": ISO_EDITION,
         "quality_measurement_status": "NOT_MEASURED",
         "input_provenance": ("SYNTHETIC_REPLAY" if replay else
@@ -685,10 +715,10 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         "target_goal_policy": plans[best.id].get("target_goals"),
         "uncertainty_policy": "MINIMIZE_WEIGHTED_UPPER_BOUND" if conservative else "KNOWN_MODE_COSTS",
         "enumerated": result.enumerated,
-        "feasible": None if large else len(result.feasible),
+        "feasible": None if limited else len(result.feasible),
         "feasible_found": len(result.feasible),
-        "pareto": None if large else len(result.frontier),
-        "pareto_in_found_pool": len(result.frontier) if large else None,
+        "pareto": None if limited else len(result.frontier),
+        "pareto_in_found_pool": len(result.frontier) if limited else None,
         "search": result.search or {"backend": "EXHAUSTIVE", "complete_feasible_set": True, "frontier_scope": "GLOBAL",
                                     "status": "OPTIMAL", "optimality_proven": True},
         "baseline_under_default_weights": initial_left.id,
@@ -700,12 +730,13 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
                         "score_interval": {"lower": intervals[item.id].lower, "upper": intervals[item.id].upper,
                                            "unresolved_edges": intervals[item.id].unresolved_edges,
                                            "conditional_edges": intervals[item.id].conditional_edges},
-                        "pareto": None if large else item.id in frontier_ids,
-                        "pareto_in_found_pool": item.id in frontier_ids if large else None,
-                        "pareto_scope": "FOUND_POOL" if large else "GLOBAL", "dominated_by": dominated_by.get(item.id),
+                        "pareto": None if limited else item.id in frontier_ids,
+                        "pareto_in_found_pool": item.id in frontier_ids if limited else None,
+                        "pareto_scope": "FOUND_POOL" if limited else "GLOBAL", "dominated_by": dominated_by.get(item.id),
                         "cost_delta_vs_a": deltas[item.id],
                         "costs": dict(zip(AXES, item.vector, strict=True)), "cost_drivers": details[item.id],
                         "assignment": plans[item.id]["assignment"], "quantum_profiles": plans[item.id]["groups"],
+                        "partition_lineage": plans[item.id].get("partition_lineage"),
                         "interaction_routing": plans[item.id]["interactions"],
                         "quality_profiles": plans[item.id]["quality_profiles"],
                         "target_goals": plans[item.id].get("target_goals"),
@@ -719,7 +750,7 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
                                 "input_edited": architecture != replay_architecture(case, mode)}
         if mode == "saved_model":
             comparison["replay"]["response_sha256"] = case["saved_model"]["response_sha256"]
-    with details_panel.expander("Các phương án không trội trong tập đã tìm" if large else "Danh sách phương án Pareto"):
+    with details_panel.expander("Các phương án không trội trong tập đã tìm" if limited else "Danh sách phương án Pareto"):
         st.dataframe(
             [{"Phương án": option(item), "Điểm": item.score(preferences),
               "Nhóm": " | ".join(", ".join(group) for group in item.groups),
@@ -749,14 +780,21 @@ st.session_state.setdefault("studio_pending", False)
 st.session_state.setdefault("studio_weights", Preferences())
 st.session_state.setdefault("studio_ranking", "SYNC_FIRST")
 st.session_state.setdefault("studio_conservative", False)
+st.session_state.setdefault("studio_quantum_source", "SOLVER")
 if type(st.session_state.architecture) is not Architecture:
     st.session_state.architecture = Architecture.model_validate(st.session_state.architecture.model_dump(mode="json"))
 architecture = st.session_state.architecture
 replay = st.session_state.get("studio_replay")
+if next_source := st.session_state.pop("studio_quantum_next_source", None):
+    st.session_state.studio_quantum_source = next_source
+if st.session_state.pop("studio_quantum_requested", False) and replay is None:
+    run_quantum_analysis(architecture)
 
 header = st.empty()
 st.html(section_heading("01", "Không gian kiến trúc", "Chỉnh trên sơ đồ đầu vào. Chọn phương án để đối chiếu ngay với đầu ra."))
 workspace = st.container(key="studio_workspace")
+with workspace:
+    show_partition_controls(architecture, replay=replay is not None)
 comparison_panel = workspace.container()
 board = workspace.container()
 details_panel = workspace.container()
@@ -778,6 +816,7 @@ if replay is None:
     with samples_panel:
         st.html(section_heading("02", "LLM và Human Review", "Gửi yêu cầu cho Ollama, kiểm tra căn cứ và quyết định điều gì được đưa vào bộ giải."))
         show_live_review(architecture)
+        show_partition_review(architecture)
         with st.container(border=True):
             st.caption("REVIEW NÂNG CAO · NGUỒN, TƯƠNG TÁC VÀ RÀNG BUỘC")
             show_duplicate_review(architecture)
@@ -801,8 +840,12 @@ header.html(diagram_header(
     architecture, example=architecture == example, analyzed=st.session_state.studio_analyzed,
     pending=st.session_state.studio_pending, feasible=bool(plans), replay=replay[0] if replay else None,
     review_required=bool(evidence_blockers(architecture)),
-    inference=st.session_state.get("studio_last_inference"),
-    pending_proposals=sum(item.get("status") in {"REVIEW_REQUIRED", "DEFERRED"} for item in st.session_state.get("studio_live_proposals", [])),
+    inference=(st.session_state.get("studio_quantum_run") if st.session_state.studio_quantum_source == "LLM" else st.session_state.get("studio_last_inference")),
+    no_valid_proposals=st.session_state.studio_quantum_source == "LLM" and replay is None and not plans,
+    pending_proposals=(sum(st.session_state.get("studio_quantum_reviews", {}).get(item["id"], {}).get("action") not in {"APPROVE", "CORRECT", "REJECT"}
+                           for item in (st.session_state.get("studio_quantum_run") or {}).get("proposals", []))
+                       if st.session_state.studio_quantum_source == "LLM" else
+                       sum(item.get("status") in {"REVIEW_REQUIRED", "DEFERRED"} for item in st.session_state.get("studio_live_proposals", []))),
 ))
 
 with board:
@@ -816,6 +859,7 @@ with board:
         plans=plans, no_solution=no_solution, active_plan=active_plan,
         error=st.session_state.get("studio_canvas_error", ""), pending=st.session_state.studio_pending,
         review_required=bool(evidence_blockers(architecture)),
+        partition_source=st.session_state.studio_quantum_source if replay is None else "SOLVER",
     )
 if isinstance(event, dict) and event.get("token") != st.session_state.get("studio_submission"):
     st.session_state.studio_submission = event.get("token")
@@ -825,7 +869,7 @@ if isinstance(event, dict) and event.get("token") != st.session_state.get("studi
         st.session_state.studio_pending = True
         st.session_state.studio_canvas_error = ""
         st.rerun()
-    if event.get("action") == "analyze":
+    if event.get("action") in {"analyze", "analyze_llm"}:
         try:
             submitted = invalidate_changed_sources(architecture, Architecture.model_validate(event.get("model")))
             enforce_protected_rules(architecture, submitted)
@@ -854,4 +898,8 @@ if isinstance(event, dict) and event.get("token") != st.session_state.get("studi
             st.session_state.studio_pending = False
             st.session_state.studio_canvas_error = ""
             st.session_state.studio_canvas_commit = st.session_state.get("studio_canvas_commit", 0) + 1
+            if event.get("action") == "analyze_llm" and replay is None:
+                st.session_state.studio_quantum_requested = True
+            else:
+                st.session_state.studio_quantum_next_source = "SOLVER"
         st.rerun()

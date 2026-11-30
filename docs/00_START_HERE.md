@@ -12,6 +12,8 @@ Giao diện mặc định là Quantum Studio. Xem [pipeline và kịch bản Tic
 
 [Giao diện Studio ngày 30/11](demo/STUDIO_UI_REDESIGN.md) sắp xếp lối đi đầu vào → LLM/review → Quantum; ghi cách chọn phương án, xem phản hồi Ollama thật và các kiểm tra trình bày đã chạy.
 
+[LLM phân chia Quantum trực tiếp](demo/STUDIO_LLM_QUANTUM_PARTITION.md) nhận sơ đồ component, gọi Ollama trả các group, kiểm ràng buộc và vẽ theo đúng group. Tách rõ với extraction yêu cầu và phương án do bộ giải tạo; có raw run thật, lỗi trùng và giới hạn chưa đủ ba cách chia riêng.
+
 Rà soát hiện tại của Studio, các phép đối chứng và hướng nghiên cứu nằm trong [gap analysis ngày 26/11/2026](research/STUDIO_GAP_ANALYSIS_2026-11-26.md).
 
 [Tiến độ từng gap](research/STUDIO_COMPLETION_STATUS.md), [bảng đối chiếu nguồn](research/STUDIO_SOURCE_LEDGER.md), [quality scenario có điều kiện](research/STUDIO_QUALITY_SCENARIOS.md) và [hợp đồng boundary/ownership cùng probe cục bộ](research/STUDIO_BOUNDARY_EVIDENCE.md) ghi các mốc triển khai tiếp theo và giới hạn đã kiểm tra.

@@ -46,16 +46,18 @@ def requirement_origin(requirement) -> str:
 
 def diagram_header(architecture, *, example: bool, analyzed: bool, pending: bool, feasible: bool,
                    replay: str | None = None, review_required: bool = False,
-                   inference: dict | None = None, pending_proposals: int = 0) -> str:
+                   inference: dict | None = None, pending_proposals: int = 0, no_valid_proposals: bool = False) -> str:
     name = f"Mô phỏng {replay}" if replay else "Ticket Support" if example else "Sơ đồ đang chỉnh"
     status = "Chờ phân tích"
     if pending:
         status = "Có thay đổi chưa phân tích"
     elif review_required:
         status = "Cần review lại căn cứ nguồn"
+    elif no_valid_proposals:
+        status = "Chưa có đề xuất Quantum hợp lệ"
     elif analyzed:
         status = "Có kết quả phân tích" if feasible else "Không có phương án khả thi"
-    status_tone = "warn" if pending or review_required or analyzed and not feasible else "accent" if analyzed else "neutral"
+    status_tone = "warn" if pending or review_required or no_valid_proposals or analyzed and not feasible else "accent" if analyzed else "neutral"
     links = ['<a href="#studio-diagrams">Không gian kiến trúc</a>']
     if not replay:
         links.append('<a href="#studio-live">LLM & Human Review</a>')
@@ -265,12 +267,21 @@ def candidate_card(slot, candidate, *, baseline, axes, weights, points, plan, na
         for row in points
     )
     why = f'<ul class="qs-drivers">{drivers}</ul>' if drivers else '<p class="qs-muted">Tổng chi phí bằng 0 ở các tiêu chí đã khai báo.</p>'
+    lineage = plan.get("partition_lineage")
+    reasoning = ""
+    if lineage:
+        author_label = "Reviewer giải thích cách nhóm" if lineage["origin"] == "HUMAN_DECISION" else "LLM giải thích cách nhóm"
+        reasoning = (f'<div class="qs-trade"><div class="qs-tags">{tag(lineage["origin"], "accent")}{tag(lineage["review_status"], "warn")}</div>'
+                     f'<h4>{author_label}</h4><p>{escape(lineage["rationale"])}</p>'
+                     f'<h4>Đánh đổi · {escape(lineage["origin"])}</h4><p>{escape(lineage["tradeoff"])}</p>'
+                     f'<p class="qs-code">Căn cứ: {escape(", ".join(lineage["evidence_ids"]))}</p></div>')
     return f"""
     <article class="qs-card qs-candidate{' qs-candidate--first' if ranked else ''}{' qs-candidate--displayed' if displayed else ''}">
         <div class="qs-card-top"><span class="qs-code">{slot} · {escape(candidate.id)}</span><div class="qs-tags">{status}</div></div>
         <div class="qs-score"><strong>{f'{interval.lower}–{interval.upper}' if interval else total}</strong><span>{'khoảng điểm' if interval else 'điểm trọng số'}</span><span>{len(plan["groups"])} Quantum</span></div>
         <div class="qs-cost-bar" role="img" aria-label="{escape(bars_label)}">{bars}</div>
         <ul class="qs-groups">{profile}</ul>
+        {reasoning}
         {notes}
         <details class="qs-details"><summary>Điểm phát sinh từ đâu</summary>{why}</details>
     </article>

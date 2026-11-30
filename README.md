@@ -2,6 +2,8 @@
 
 Quantum Studio nhận component, characteristics, requirements, quan hệ Sync/Async và kho dữ liệu. Studio đề xuất ánh xạ NFR vào ISO/IEC 25010:2023 và các component có căn cứ trong văn bản. Sau khi xác nhận, người dùng so sánh và chọn ba phương án Quantum nếu có đủ nghiệm khả thi.
 
+**Chia Quantum bằng LLM thật:** bấm **Phân tích Quantum bằng LLM** trên canvas hoặc **Đề xuất Quantum bằng Ollama**. Model nhận sơ đồ hiện tại và trả chính các nhóm component; app kiểm hard constraints, tính điểm và vẽ các nhóm đó để review. Nguồn **Bộ giải** được giữ riêng. [Luồng, provenance, raw run thật và giới hạn số phương án](docs/demo/STUDIO_LLM_QUANTUM_PARTITION.md).
+
 **Phạm vi hiện tại: demo chạy cục bộ và công cụ nghiên cứu bài toán phân chia Quantum.** Không yêu cầu production/deploy hoặc xác thực danh tính; actor chỉ là tên phiên để lưu lịch sử. G5 về đo/hiệu chuẩn chất lượng là giới hạn nghiên cứu được chấp nhận. Nhãn độc lập chỉ cần khi công bố semantic metrics hoặc chạy nghiên cứu blind, không chặn demo tương tác. [Tiêu chí hoàn thành và phần ngoài phạm vi](docs/research/DEMO_RESEARCH_SCOPE.md).
 
 [Báo cáo nghiên cứu LaTeX tiếng Việt](docs/report/README.md) trình bày input/output, pipeline, toàn bộ công thức chi phí và ràng buộc, ví dụ tính tay, kết quả đã chạy và 31 tài liệu tham khảo. Có mã nguồn, bibliography và hướng dẫn biên dịch PDF; báo cáo phân biệt kết quả LLM thật với correction/oracle chuẩn bị sẵn.

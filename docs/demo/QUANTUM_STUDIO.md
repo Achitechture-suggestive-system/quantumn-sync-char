@@ -2,6 +2,8 @@
 
 [Bố cục giao diện mới và cách bấm từng bước](STUDIO_UI_REDESIGN.md) mô tả lối đi từ đầu vào, Ollama/Human Review đến chọn phương án, cùng kiểm tra desktop và màn hình nhỏ.
 
+[Chia trực tiếp từ sơ đồ bằng LLM](STUDIO_LLM_QUANTUM_PARTITION.md): nút **Phân tích Quantum bằng LLM** gọi model tạo nhóm; nút phụ **Phân tích sơ đồ** dùng bộ giải. Chọn nguồn rõ ràng trước khi nhận kết quả là LLM sinh. Proposal sai/trùng bị giữ ngoài pool, không thêm fixture để đủ ba.
+
 Phạm vi hiện tại là [demo và nghiên cứu phân chia Quantum](../research/DEMO_RESEARCH_SCOPE.md). Không cần tài khoản/xác thực danh tính hoặc bằng chứng deploy production; G5 được chấp nhận là giới hạn nghiên cứu. [Lượt chạy thật mới và cách tự bấm review](STUDIO_RESEARCH_DEMO_VALIDATION.md) ghi input → Ollama → correction → đặc tính/Quantum → trade-off, cùng checkpoint để mở lại.
 
 ## Demo trong 60 giây

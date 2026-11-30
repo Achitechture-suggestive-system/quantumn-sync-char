@@ -1,6 +1,6 @@
 # Kết quả benchmark mẫu: LLM và tối ưu toán học
 
-Ngày chạy: 30/11/2026. Đây là **benchmark mẫu có giới hạn**, theo yêu cầu giữ lượng inference khoảng 50 prompt và dừng nếu GPU nóng. Kết quả không đại diện cho toàn bộ corpus 36 ca và không phải đánh giá ngữ nghĩa.
+Ngày chạy: 30/11/2026. Đây là **benchmark mẫu có giới hạn**, giữ dưới 50 prompt sinh kết quả và dừng từng lượt theo nhiệt độ GPU. Sau mẫu ban đầu, theo yêu cầu người dùng, đã chạy thêm một case test nhỏ sau khi GPU hạ nhiệt. Tổng cộng có **48 prompt sinh kết quả và 3 warm-up (51 API request)**. Kết quả không đại diện cho toàn bộ corpus 36 ca và không phải đánh giá ngữ nghĩa.
 
 ## Phạm vi đã chạy
 
@@ -9,8 +9,8 @@ Corpus `quantum-v1` được đóng băng gồm 36 ca lõi và 6 ca chẩn đoá
 Trong lượt thực nghiệm này:
 
 - Chạy đủ sáu ca development: L1 một lần/case, L5 một episode/case, seed và CP-SAT một giây/case; oracle exhaustive ở các ca có tối đa tám component.
-- Chọn trước khi inference hai test case: `QBM-F1-N06` (6 component, có exact oracle) và `QBM-F5-N50` (50 component, hard-rule closure). Chạy cả hai hướng LLM trên cùng sơ đồ khi nhiệt độ cho phép, cùng seed và CP-SAT ở hạn mức 1/5/15 giây.
-- Không chạy validation, 22 test còn lại hoặc sáu diagnostic. L5 của ca 50 component bị hủy trước khi gửi prompt vì GPU chạm ngưỡng dừng.
+- Chọn trước khi inference hai test case: `QBM-F1-N06` (6 component, có exact oracle) và `QBM-F5-N50` (50 component, hard-rule closure). Sau pilot, thêm một test đã định trước trong corpus, `QBM-F2-N08` (8 component, mixed SYNC/ASYNC), để mở rộng thêm một họ/cỡ. Case bổ sung được chọn sau khi đã thấy hai kết quả đầu; kết quả gộp là mô tả, không phải holdout mù.
+- Không chạy validation, 21 test còn lại hoặc sáu diagnostic. L5 của ca 50 component bị hủy trước khi gửi prompt vì lượt đầu chạm ngưỡng dừng. Sau khi GPU mát, lượt riêng F2-N08 hoàn tất dưới ngưỡng.
 - Không lặp lại cùng case; không có kiểm định thống kê hoặc tuyên bố độ ổn định.
 
 Các nguồn và kết quả có provenance như sau:
@@ -32,6 +32,7 @@ Các nguồn và kết quả có provenance như sau:
 - Corpus SHA-256: `9b29f5d055ce668b2f20a54fd6aeac2afb092e1d32cbda10966d73b796847436`. Xem [manifest](../../benchmarks/quantum-v1/manifest.json), [36 input](../../benchmarks/quantum-v1/cases.jsonl), [6 diagnostics](../../benchmarks/quantum-v1/diagnostics.jsonl), [generator](../../eqcr/studio_benchmark_cases.py) và [oracle độc lập](../../eqcr/studio_benchmark_oracle.py).
 - Run development: `runs/quantum-studio/benchmarks/quantum-v1-20261130T140507Z-03123539`.
 - Run test mẫu: `runs/quantum-studio/benchmarks/quantum-v1-20261130T142247Z-ffaee667`.
+- Run test bổ sung sau khi GPU hạ nhiệt: `runs/quantum-studio/benchmarks/quantum-v1-20261130T152132Z-87e024bf` (`QBM-F2-N08`).
 - Hai thư mục `runs/` là artifacts local, không đưa vào Git. Chúng chứa request/response thô, hash, model/stage metadata, candidate, CP-SAT attempts, episode rows, summary và GPU telemetry. Tên run cùng corpus hash trong tài liệu giúp đối chiếu bản local đã chạy.
 
 ## Kết quả development
@@ -71,9 +72,24 @@ CP-SAT báo `OPTIMAL` cho primary weighted objective ở cả ba hạn mức; pi
 
 L5 cho `QBM-F5-N50` bị hủy trước prompt vì nhiệt độ đạt ngưỡng dừng. Ca này không có L5 output và không bị tính là lỗi nội dung của model.
 
+### `QBM-F2-N08`: 8 component, test bổ sung sau pilot
+
+Exact oracle độc lập liệt kê 4.140 phân hoạch, trong đó 151 khả thi; có một optimum với `J*=11`, vector `(0,0,3,2,2)`. CP-SAT ở các hạn mức 1/5/15 giây đều `OPTIMAL`; seed đạt `J=12`.
+
+| Phương pháp | Call | Candidate khả thi | Phân hoạch riêng | J tốt nhất | Vector `(S,D,A,C,M)` | Gap exact |
+|---|---:|---:|---:|---:|---|---:|
+| L1 | 1 | 1/1 | 1 | 14 | `(0,0,0,4,3)` | 3 |
+| L5 | 5 | 5/5 | 2 | 14 | `(0,0,0,4,3)` | 3 |
+| Seed | 0 | 6 seeds | 6 | 12 | `(0,0,4,2,2)` | 1 |
+| Exact / CP-SAT 1/5/15 s | 0 | — | — | 11 | `(0,0,3,2,2)` | 0 |
+
+L1 và L5 cùng trả phân hoạch ba nhóm `{{C01,C02},{C05,C06},{C03,C04,C07,C08}}`; L5 còn một phân hoạch bốn nhóm riêng với `J=20`. Trong năm candidate, phân hoạch ba nhóm xuất hiện hai lần và phân hoạch bốn nhóm ba lần, nên duplicate rate là 60%. L1 citation ID tồn tại 1/1; L5 5/5. Đây chỉ là kiểm ID catalog, không xác nhận rationale. Hai recipe LLM chạm cùng một trong ba Pareto vectors exact, nhưng không chạm vector tối ưu. Không episode nào đạt ba phân hoạch riêng.
+
+Run này gửi một warm-up và sáu generation prompts. Telemetry lấy 20 mẫu trong khoảng 92 giây, từ 55°C đến tối đa 74°C, VRAM khoảng 4,2 GiB; không chạm stop cap và không có lỗi cảm biến. Run trước vẫn giữ trạng thái `STOPPED_BY_GPU_THERMAL_CAP`; lượt mới không xóa hoặc ghi đè raw artifacts trước đó.
+
 ## Kiểm tra căn cứ và giới hạn giải thích
 
-Trong test mẫu, mọi `evidence_id` trả về đều tồn tại trong source catalog: 2/2 candidate L1 và 4/4 payload L5. Đây chỉ là kiểm tra ID có tồn tại, không chứng minh rationale được nguồn hỗ trợ.
+Trên cả ba test đã chạy, mọi `evidence_id` trong proposal hoàn tất đều tồn tại trong source catalog: 3/3 candidate L1 và 9/9 payload L5. L5-N50 bị hủy trước prompt và không có payload. Đây chỉ là kiểm tra ID có tồn tại, không chứng minh rationale được nguồn hỗ trợ.
 
 Kiểm tra nguồn sau lượt inference cho thấy rationale L1 của case N50 nói NFR-01 áp dụng cho “all components”, trong khi allocation của input chỉ bao gồm 34/50 component. Đây là một mâu thuẫn cụ thể có thể kiểm trực tiếp trên fixture, không phải nhãn expert, không đưa thành precision/recall hoặc semantic accuracy. Nó minh họa vì sao citation có thật và group hard-feasible vẫn chưa đủ xác nhận lời giải thích.
 
@@ -81,12 +97,12 @@ Không có reviewer nào approve/correct proposal trong benchmark này. Vì vậ
 
 ## Nhiệt độ và số prompt
 
-Benchmark dùng tổng cộng **44 API request**: 42 prompt sinh ứng viên và hai warm-up. Development pilot chạy trước khi có sampling nhiệt độ nên nhiệt của pilot là `NOT_MEASURED`. Ở test run, `nvidia-smi` lấy 23 mẫu cách nhau 5 giây trong 107 giây: GPU từ 55°C lên stop cap 82°C, VRAM khoảng 4,2 GiB, không lỗi cảm biến. Runner dừng xếp lịch, ghi `QBM-F5-N50-llm5-r01` là `CANCELLED_BY_GPU_THERMAL_CAP` với 0 prompt. Một HTTP request đang chạy được phép trả xong; runner không gửi stage kế tiếp hay task mới sau khi nhận ngưỡng. Sau khi GPU nhàn, spot check ghi 51°C, 0% utilization và 0 MiB memory. Không chạy thêm LLM sau đó.
+Đối chiếu `run-manifest.json`, `warmup_response.json` và episode summaries của cả ba lượt cho tổng **51 API request: 48 generation prompts và ba warm-up**. Sáu development chạy trước khi có sampling nhiệt độ, nên nhiệt độ lượt đó là `NOT_MEASURED`. Ở test run đầu, `nvidia-smi` lấy 23 mẫu cách nhau 5 giây trong 107 giây: GPU từ 55°C lên stop cap 82°C, VRAM khoảng 4,2 GiB, không lỗi cảm biến. Runner dừng xếp lịch, ghi `QBM-F5-N50-llm5-r01` là `CANCELLED_BY_GPU_THERMAL_CAP` với 0 prompt. Một HTTP request đang chạy được phép trả xong, sau đó runner không gửi stage/task tiếp theo trong lượt đó. Sau khi GPU hạ nhiệt, case F2-N08 chạy trong một run riêng: 20 mẫu telemetry từ 55°C tới tối đa 74°C, không bị dừng. Đây là lượt bổ sung duy nhất sau lần chạm cap; không có inference nào chạy vượt ngưỡng.
 
 ## Kết luận trong phạm vi mẫu
 
-Trên cùng typed input, LLM trực tiếp tạo được các cấu trúc nhóm riêng và một số proposal bị bộ kiểm hard rules loại. Tuy nhiên, trong test nhỏ nó để gap J=5–6 ở case có exact oracle; ở case lớn, L1 cách 36 điểm so với CP-SAT primary optimum đã chứng minh. Recipe L5 đạt ba phương án khác nhau ở một ca 6 component sau bốn call, nhưng không đo được L5 cho case 50 do stop nhiệt.
+Trên cùng typed input, LLM trực tiếp tạo được cấu trúc nhóm. Ở ba test đã chạy, các gap có exact oracle là 5 cho L5 trên N06 và 3 cho L1/L5 trên N08; với N50, L1 cách 36 điểm so với CP-SAT primary optimum có certificate. N08 cho thấy L5 đủ năm candidate khả thi nhưng chỉ có hai cách chia riêng; N06 có ba cách chia riêng qua bốn call. L5 của N50 chưa có kết quả vì dừng nhiệt.
 
-Kết quả chỉ minh họa pipeline và trade-off trên hai input fixture đã chọn. Chưa chạy đủ held-out test, chưa chạy validation/diagnostics, chỉ có một lượt mỗi case và không có nhãn ngữ nghĩa độc lập. Vì vậy không báo semantic accuracy, generalization, human-review benefit hoặc độ ổn định giữa các lần chạy. CP-SAT certificate chỉ nói về hàm mục tiêu/constraints đã khai báo; nó không xác nhận trọng số J phản ánh chất lượng kiến trúc ngoài đời.
+Kết quả chỉ minh họa pipeline và trade-off trên ba input fixture đã chạy. N08 được thêm sau khi xem kết quả hai case đầu, nên đây không phải mẫu held-out mù. Chưa chạy đủ 24 test, validation hoặc diagnostics; mỗi case chỉ chạy một lần và không có nhãn ngữ nghĩa độc lập. Vì vậy không báo semantic accuracy, generalization, human-review benefit hoặc độ ổn định giữa các lần chạy. CP-SAT certificate chỉ nói về hàm mục tiêu/constraints đã khai báo; nó không xác nhận trọng số J phản ánh chất lượng kiến trúc ngoài đời.
 
 Benchmark plan có nguồn phương pháp và các lệnh triển khai ở [LLM_VS_MATH_BENCHMARK_PLAN.md](LLM_VS_MATH_BENCHMARK_PLAN.md). Regression và CI của thay đổi được ghi ở [GitHub publish log](../development/GITHUB_PUBLISH_LOG.md) sau khi commit/push.

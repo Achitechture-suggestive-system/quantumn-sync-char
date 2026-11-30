@@ -1,6 +1,16 @@
 # EQCR + QAME — Research Completion Status Report
 
-**Report date:** 2026-11-19
+## Addendum — Quantum partition benchmark (2026-11-30)
+
+This addendum records a separate, limited benchmark of the Quantum partition generator. It does not change the P2 Tutor annotation status or the P0 baseline. Raw local run artifacts remain in ignored `runs/quantum-studio/benchmarks/` and are not committed.
+
+- **Observed execution:** qwen3:4b through local Ollama ran six development fixtures and three test fixtures. Reconciled manifests show 48 generation prompts plus three warm-up API requests (51 requests total). The run reached the 82°C stop policy once; `QBM-F5-N50` L5 was canceled before its prompt. A separate post-cooldown run for `QBM-F2-N08` completed with a maximum recorded temperature of 74°C.
+- **N08 mathematical comparison:** the independent exhaustive oracle enumerated 4,140 partitions, 151 feasible, with exact optimum `J*=11`, vector `(0,0,3,2,2)`. L1 and L5 each returned best `J=14`, gap 3; five L5 candidates contained two unique partitions (60% duplicate rate). CP-SAT was `OPTIMAL` at 1/5/15 seconds. These claims concern the declared fixture and objective only.
+- **Coverage and provenance:** 3/24 test fixtures ran; F2-N08 was selected after the first two test outcomes, so this is not a blind holdout. Inputs/witnesses are `PREPARED_FIXTURE`; groups and rationales are `LLM_PROPOSAL`; checking/scoring is `DETERMINISTIC_TRANSFORMATION`; objective, prompt and stop cap are `ARCHITECTURAL_POLICY`. There was no `HUMAN_DECISION`, independent semantic reference, or semantic accuracy measure. Evidence-ID existence is not rationale entailment.
+- **Research status:** no validation split, remaining 21 tests or diagnostics ran. This benchmark does not resolve the gated P2 study. The P2 Tutor source-only annotation lock and reviewer decisions remain absent; no Tutor model output is treated as accepted evidence.
+- **Reproducibility:** exact run IDs, corpus/model digest, hardware, per-case scores and thermal telemetry are documented in [`LLM_VS_MATH_BENCHMARK_RESULTS.md`](LLM_VS_MATH_BENCHMARK_RESULTS.md). Updated Vietnamese/English LaTeX reports are in [`docs/report`](../report/README.md), [`docs/integrated-report`](../integrated-report/README.md) and [`docs/integrated-report-en`](../integrated-report-en/README.md).
+
+**P2 status snapshot date:** 2026-11-19
 **Current verified code checkpoint:** `7e3d1e836eab2b04ee667506a9d2a4a72296f8f8` on `feat/p1-semantic-validation`; [GitHub Actions run 44422385371](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/44422385371) passed. The full local suite passed 130 tests; compilation and diff checks succeeded. This report does not claim an actual post-lock Tutor model experiment.
 
 ## 1. Repository baseline and audited capabilities

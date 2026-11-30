@@ -1605,6 +1605,45 @@ JavaScript syntax cũng qua. CI của snapshot chốt là
 \href{https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46280613194}{run 46280613194}.
 Số test là quy mô kiểm phần mềm, không phải 370 mẫu LLM.
 
+\subsection{Benchmark mẫu LLM và bộ tối ưu toán học (bổ sung 30/11/2026)}
+Một pilot tách biệt đo trực tiếp các phân hoạch do qwen3:4b sinh trên corpus
+fixture \code{quantum-v1}; kết quả này không thay thế thí nghiệm clinic gold
+được mô tả ở phần kế tiếp. Sáu development và ba test đã chạy; tổng manifest
+ghi 48 prompt sinh kết quả và ba warm-up (51 API request). Hai test N06/N50
+được chọn trước inference; F2-N08 được bổ sung sau khi đã xem hai kết quả đầu,
+nên ba test là mẫu mô tả, không phải holdout mù. Test chiếm 3/24; validation,
+21 test còn lại, diagnostic và nhãn tham chiếu ngữ nghĩa chưa có.
+
+\begin{table}[htbp]\centering\small
+\caption{Kết quả LLM và oracle cho test bổ sung F2-N08 (8 component)}
+\begin{tabular}{lrrrrl}
+\toprule Phương pháp & Call & Khả thi & Unique & Best $J$ & Vector / gap \\\midrule
+L1 & 1 & 1/1 & 1 & 14 & $(0,0,0,4,3)$/3 \\
+L5 & 5 & 5/5 & 2 & 14 & $(0,0,0,4,3)$/3 \\
+Exact / CP-SAT 1/5/15 s & 0 & -- & -- & 11 & $(0,0,3,2,2)$/0 \\
+\bottomrule\end{tabular}\end{table}
+
+Exact oracle duyệt 4.140 phân hoạch, 151 khả thi; CP-SAT đạt OPTIMAL ở các
+hạn mức đã chạy. L1 và L5 cùng chạm một trong ba vector Pareto exact, nhưng
+không đạt optimum. Năm output L5 chỉ chứa hai phân hoạch riêng (duplicate
+rate 60\%); ID evidence tồn tại không xác nhận rationale được nguồn hỗ trợ.
+Các partition/rationale là \texttt{LLM\_PROPOSAL}; requirement/graph là
+\texttt{PREPARED\_FIXTURE}; feasibility, vector và objective là
+\texttt{DETERMINISTIC\_TRANSFORMATION}; trọng số, recipe và stop cap là
+\texttt{ARCHITECTURAL\_POLICY}. Không có \texttt{HUMAN\_DECISION} hoặc nhãn
+ngữ nghĩa độc lập. LLM-Modulo chỉ là đối chiếu mẫu generator--verifier,
+không phải bằng chứng về verifier ngữ nghĩa trong ứng dụng
+\cite{LLMModulo}. Không tính performance profile hoặc kiểm định nhiều bộ dữ
+liệu; nguồn tương ứng được nêu như phương pháp có thể tham khảo, không phải
+phép kiểm đã thực hiện \cite{DolanMoreProfiles,Demsar2006}.
+
+Trong test run đầu, GPU chạm stop cap 82$^\circ$C và L5-N50 bị hủy trước
+prompt. Run N08 riêng sau khi hạ nhiệt hoàn tất, telemetry tối đa 74$^\circ$C.
+Chỉ báo cáo số liệu trên fixture/policy này; không báo semantic accuracy,
+khả năng khái quát, hoặc lợi ích human review. Chi tiết run, prompt, thermal
+sampling và các kết quả N06/N50 nằm trong báo cáo benchmark độc lập
+\cite{QuantumBenchmarkResults}.
+
 \section{Kết quả đối chiếu phần component và phép nối minh họa}
 \subsection{Bằng chứng của snapshot DACN được đọc trực tiếp}
 Snapshot main \code{06c7a24836fb2d2fbb7872d019aa5038ae761e31}
@@ -1642,8 +1681,9 @@ tính accuracy của pipeline kết hợp.
 CLAUDE của upstream còn ghi rõ thay đổi UI/PostgreSQL ngày 29/11 được kiểm
 bằng cache, chưa có fresh LLM run đi xuyên bản UI đó. Điều này không phủ nhận
 các live run cũ mà tác giả đã ghi; nó giới hạn việc chuyển bằng chứng cũ
-sang phiên bản mới. Báo cáo kết hợp không thêm inference để chọn một kết quả
-thuận lợi hơn.
+sang phiên bản mới. Phần clinic trong báo cáo không thêm inference để chọn
+kết quả fixture thuận lợi hơn; benchmark Quantum riêng ở mục 12.8 có các run
+Ollama thật và giữ rõ việc N08 được thêm sau hai kết quả đầu.
 
 \subsection{Clinic: nguồn requirement và mô hình initial}
 Case clinic ở đây là fixture của DACN, khác với PetClinic baseline của EQCR.

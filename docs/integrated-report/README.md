@@ -1,6 +1,6 @@
 # Báo cáo kết hợp DACN và EQCR + QAME
 
-Đây là báo cáo LaTeX mới theo yêu cầu ngày 30/11/2026, độc lập với `docs/report/` và PDF ngày 29/11. Không sửa mã nguồn, bibliography, script, hướng dẫn hoặc PDF của báo cáo cũ; đã đối chiếu SHA-256 của cả năm file trước/sau.
+Đây là báo cáo LaTeX kết hợp độc lập với `docs/report/`. Bản 30/11 ban đầu được bổ sung một mục benchmark mẫu ngày 30/11/2026 sau pilot qwen3:4b; phần clinic gold và PDF của báo cáo cũ vẫn tách biệt.
 
 ## Nội dung và nguồn
 
@@ -9,11 +9,11 @@
 - Toàn bộ công thức downstream: hard constraints, năm chi phí, ranking/Pareto, UNKNOWN, repair, CP-SAT, Quality Profiles và target integer. Giữ các kết quả R10, OC-10, C3 và D2 của báo cáo trước với provenance/phạm vi riêng.
 - Một phép nối clinic gold chạy trên optimizer hiện tại: preview UNKNOWN có 5/5 nghiệm; policy thử để lại 3/5. Before có P004/P005/P002 với điểm 8/11/13; đổi REL2 ASYNC → SYNC làm P002 đứng đầu, ba điểm theo cùng thứ tự là 14/17/11.
 
-DACN được pin ở `06c7a24836fb2d2fbb7872d019aa5038ae761e31`; downstream ở `3cde83c1aa8caa201d5b5ac1b1b4f0f288569e48`. Bản tổng hợp có 15 phần chính, ba phụ lục, **37 tài liệu tham khảo**, 58 equation và 10 align environments. Có 31 nguồn của báo cáo trước cùng DACN source/report/ADR 0001/ADR 0003, UML 2.5.1 và chính báo cáo trước.
+DACN được pin ở `06c7a24836fb2d2fbb7872d019aa5038ae761e31`; downstream ở `3cde83c1aa8caa201d5b5ac1b1b4f0f288569e48`. Bản tổng hợp có 15 phần chính, ba phụ lục, 58 equation và 10 align environments. Phần benchmark mới bổ sung ba nguồn phương pháp (LLM-Modulo, performance profiles, so sánh thống kê) cùng một báo cáo kết quả nội bộ. Các số liệu mới là pilot mô tả: 48 generation prompts + 3 warm-ups, 3/24 test; N08 được thêm sau khi xem kết quả đầu, nên không phải holdout mù. Không có nhãn tham chiếu độc lập hoặc human decisions; không báo semantic accuracy. Nguồn và provenance được giữ riêng với kết quả clinic fixture.
 
 ## Phạm vi kết quả
 
-Phép nối là harness nghiên cứu offline, chưa là importer trong hai UI. Clinic gold và câu trả lời đi kèm tự khai là viết tay/minh họa. ISO allocations, mode, trọng số và isolation rule của phép thử có provenance **PREPARED_FIXTURE**; output là **DETERMINISTIC_TRANSFORMATION**. Không có lời gọi LLM mới hoặc quyết định human mới. REL3 thiếu source được giữ unresolved trong sidecar; R5 local/data residency chưa được bộ giải partition kiểm.
+Phép nối clinic là harness nghiên cứu offline, chưa là importer trong hai UI. Clinic gold và câu trả lời đi kèm tự khai là viết tay/minh họa. ISO allocations, mode, trọng số và isolation rule của phép thử có provenance **PREPARED_FIXTURE**; output là **DETERMINISTIC_TRANSFORMATION**. Phép nối clinic không có lời gọi LLM hoặc quyết định human mới. Một benchmark Quantum riêng có inference thật được tóm tắt trong mục mới; kết quả của nó không biến clinic fixture thành LLM-generated. REL3 thiếu source được giữ unresolved trong sidecar; R5 local/data residency chưa được bộ giải partition kiểm.
 
 Số liệu biking2 trong README upstream là tác giả công bố từ LLM judges, chưa tái kiểm raw trong lần này. Không đổi chúng thành nhãn người hoặc accuracy của chuỗi kết hợp. Upstream CI [46265375094](https://github.com/XuanSang2005/DACN_new/actions/runs/46265375094) ghi 755 tests qua, 5 skipped, typecheck/build qua; downstream CI [46284862873](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46284862873) ghi 370 tests qua. Hai bộ kiểm có scope riêng.
 
@@ -41,16 +41,16 @@ Nếu checkout riêng đã tồn tại ở đúng revision thì bỏ hai lệnh 
 
 ## Kiểm bản bàn giao
 
-- XeLaTeX → Biber → XeLaTeX hai lượt qua, **38 trang A4**, 341.107 byte.
-- 37/37 bibliography keys được cite; không unresolved citations/references, overfull box, mất glyph hoặc font warning. Sáu font đều nhúng và có Unicode mapping; text không chứa replacement glyph.
-- Đã render và xem toàn bộ 38 trang, kiểm riêng sơ đồ tổng thể, contract, năm chi phí và phép tính before/after. Không có bảng/hình chồng lấn hoặc tràn lề.
+- XeLaTeX → Biber → XeLaTeX hai lượt qua, **39 trang A4**, 348.299 byte.
+- 41/41 bibliography keys được cite; không undefined citation/reference, overfull box, missing glyph hoặc font warning. Sáu font đều nhúng và có Unicode mapping; text không chứa replacement glyph.
+- Đã render toàn bộ 39 trang thành contact sheet và xem chi tiết trang benchmark, clinic handoff và công thức; không có bảng/hình chồng lấn hoặc tràn lề.
 - Harness chạy qua các assertion của ba input; giữ đủ năm phân hoạch ở preview và ba nghiệm thỏa policy ở before/after. Các số tính tay trong bảng khớp vector/điểm output.
 - Kiểm hash xác nhận báo cáo cũ và PDF cũ nguyên byte; không sửa ứng dụng, prompt hoặc fixture P0.
 
 SHA-256 của PDF đã kiểm:
 
 ```text
-00006833dc385f3ba290c5419c46c8ffe8be81a283c3abfc74eb98b8ff35b011
+DCCD5E6C795D416CBE28DFA0D0AAA6639017B29C55B682FE87BDB6218B160F36
 ```
 
 Hash chỉ nhận diện bản PDF local này. Metadata khi biên dịch lại có thể đổi hash dù nội dung không đổi. Không stage PDF, source clone, build logs, ảnh render hoặc JSON kết quả sinh ra.

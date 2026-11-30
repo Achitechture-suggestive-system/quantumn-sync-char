@@ -82,8 +82,8 @@ minh họa hoặc từ một phản hồi có cấu trúc của mô hình ngôn 
 \vspace{1cm}
 \noindent\begin{tabularx}{\textwidth}{YYY}
 \toprule
-\textbf{394 kiểm thử} & \textbf{4 lượt SENTENCE} & \textbf{44 request benchmark}\\
-CI trên nhánh nghiên cứu ngày 30/11 & 16 bản nháp qua 20 lời gọi & 2/24 test; dừng theo nhiệt độ GPU\\
+\textbf{394 kiểm thử} & \textbf{4 lượt SENTENCE} & \textbf{48 prompt benchmark}\\
+CI trên nhánh nghiên cứu ngày 30/11 & 16 bản nháp qua 20 lời gọi & 3/24 test; 51 request gồm warm-up\\
 \bottomrule
 \end{tabularx}
 \par
@@ -1127,9 +1127,12 @@ Số test là quy mô kiểm phần mềm, không phải 370 mẫu LLM.
 
 \subsection{Benchmark mẫu LLM và tối ưu toán học}
 Để đo trực tiếp việc LLM tạo Quantum so với bộ giải, corpus mới được đóng băng
-ở 36 ca khả thi và sáu ca chẩn đoán. Sáu ca development được chạy đủ; chỉ hai
-trong 24 ca test được chọn trước inference đã chạy. Validation, 22 test còn lại
-và diagnostic chưa chạy. Đây là pilot có giới hạn, không phải benchmark hoàn
+ở 36 ca khả thi và sáu ca chẩn đoán. Sáu ca development được chạy đủ; hai
+test được chọn trước inference là N06 và N50. Sau lượt đầu chạm ngưỡng nhiệt,
+theo yêu cầu người dùng đã chạy bổ sung F2-N08 sau khi GPU hạ nhiệt. Case mới
+được chọn sau khi đã thấy kết quả hai ca đầu, nên tổng ba case là pilot mô tả,
+không phải sample mù. Validation, 21 test còn lại và diagnostic chưa chạy.
+Đây là pilot có giới hạn, không phải benchmark hoàn
 chỉnh hay phép đo khái quát hóa. Track dùng objective WEIGHTED với trọng số
 $(3,6,1,2,2)$ theo thứ tự $(S,D,A,C,M)$ đã định nghĩa ở trên. LLM là bộ tạo
 ứng viên; kiểm tra ràng buộc và chấm điểm được thực hiện độc lập phía ngoài,
@@ -1206,18 +1209,45 @@ không chạm vector nào. Với N50, gap 36 của L1 tính tới nghiệm CP-SA
 certificate trong objective primary. Các so sánh này đánh giá điểm trên fixture
 và policy đã khai báo, không chứng minh chất lượng kiến trúc ngoài đời.
 
-Tổng lượng inference là 44 API request: 42 generation prompts và hai warm-up.
+Với \code{QBM-F2-N08}, exact oracle liệt kê 4.140 phân hoạch, 151 khả thi,
+một optimum duy nhất có $J^*=11$ và vector $(0,0,3,2,2)$. CP-SAT báo OPTIMAL
+ở 1/5/15 giây. L1 có một candidate khả thi với $J=14$; L5 có năm candidate
+khả thi nhưng chỉ hai phân hoạch riêng, cũng có best $J=14$. Cả hai chạm cùng
+một trong ba vector Pareto exact, không chạm optimum.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Test bổ sung N08: feasibility, độ trùng và objective}
+\begin{tabular}{lrrrrl}
+\toprule
+Phương pháp & Call & Khả thi & Unique & Best $J$ & Vector / gap\\ \midrule
+L1 & 1 & 1/1 & 1 & 14 & $(0,0,0,4,3)$ / 3\\
+L5 & 5 & 5/5 & 2 & 14 & $(0,0,0,4,3)$ / 3\\
+Exact / CP-SAT 1/5/15 s & 0 & -- & -- & 11 & $(0,0,3,2,2)$ / 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L1 và best L5 nhóm \code{C01,C02}, \code{C05,C06} và
+\code{C03,C04,C07,C08}; một lựa chọn L5 khác dùng bốn nhóm và đạt $J=20$.
+Hai phân hoạch ba nhóm và ba phân hoạch bốn nhóm tạo duplicate rate 60\%.
+Evidence IDs tồn tại trong catalog ở 1/1 L1 và 5/5 L5; đây là kiểm ID, không
+xác nhận rationale. Không episode nào tạo ba partition riêng.
+
+Đối chiếu manifest của ba run cho thấy tổng cộng 51 API request: 48 generation
+prompts và ba warm-up.
 Runner lấy mẫu nhiệt độ mỗi năm giây và dừng xếp lịch khi đạt stop cap 82$^\circ$C.
 Trong test run, GPU tăng từ 55$^\circ$C tới cap; 23 mẫu trong 107 giây không có
 lỗi cảm biến. Request HTTP đang chạy được phép trả về, sau đó không gửi stage
 hoặc task mới; L5 của N50 bị hủy trước prompt, vì vậy không có output hay lỗi
-nội dung cho episode này. VRAM quan sát khoảng 4,2 GiB; khi GPU nhàn, spot check
-là 51$^\circ$C. Ngưỡng 82$^\circ$C là stop policy cho lần chạy, không phải
-khuyến nghị của nhà sản xuất. Không có thêm inference sau khi chạm ngưỡng.
+nội dung cho episode này. VRAM quan sát khoảng 4,2 GiB; sau khi GPU hạ nhiệt,
+case F2-N08 chạy trong run riêng với 20 mẫu, tối đa 74$^\circ$C, không chạm
+ngưỡng. Ngưỡng 82$^\circ$C là stop policy cho lượt đầu, không phải khuyến nghị
+của nhà sản xuất. Không có request nào chạy quá ngưỡng.
 
-Tất cả evidence IDs trong test trỏ tới ID có trong catalog: 2/2 candidate L1
-và 4/4 payload L5. Đây là kiểm tra tồn tại tham chiếu, không phải xác nhận nội
-dung được nguồn hỗ trợ. Kiểm tra thủ công sau run phát hiện rationale L1 N50
+Trong mọi proposal test đã hoàn tất, evidence IDs đều trỏ tới ID có trong
+catalog: 3/3 candidate L1 và 9/9 payload L5. Đây là kiểm tra tồn tại tham
+chiếu, không phải xác nhận nội dung được nguồn hỗ trợ. Kiểm tra thủ công sau run phát hiện rationale L1 N50
 nói NFR-01 áp dụng cho mọi component, trong khi scope input chỉ có 34/50.
 Không có human approval/correction hoặc semantic labels độc lập, do đó mọi
 proposal vẫn REVIEW\_REQUIRED; không tính precision/recall hay semantic
@@ -1227,15 +1257,16 @@ mẫu nhỏ \cite{DolanMoreProfiles,Demsar2006}. Kết quả theo từng bước
 run IDs local không đưa vào Git, nằm trong tài liệu benchmark.
 
 Thí nghiệm cho thấy LLM thật sự sinh cấu trúc Quantum trực tiếp, nhưng các
-proposal chưa phải kiến trúc được chấp nhận. Trong mẫu test, hai recipe LLM
-đều thua mốc toán theo $J$; L5 cho thêm lựa chọn riêng ở ca nhỏ nhưng sinh
-nhiều bản trùng. Nhiệt độ giới hạn lượt chạy trước khi hoàn thành tập test.
+proposal chưa phải kiến trúc được chấp nhận. Trong ba mẫu test, hai recipe LLM
+đều thua mốc exact trên N06 và N08; L5 tạo thêm lựa chọn riêng nhưng có nhiều
+bản trùng. Nhiệt độ đã dừng L5 cho ca 50 component trước prompt.
 Vì vậy chỉ được kết luận pipeline chạy được và tạo trade-off có thể kiểm tra
 trên các fixture này; chưa đủ bằng chứng để kết luận generalization, lợi ích
-của human review, hay ưu thế thống kê của một phương pháp. Performance profiles
-được đề xuất trong benchmark plan nhưng không tính trên mẫu này
-\cite{DolanMoreProfiles}; kiểm định suy luận cũng không phù hợp với hai
-case test và một lượt mỗi case \cite{Demsar2006}.
+của human review, hay ưu thế thống kê của một phương pháp. N08 được chọn sau
+khi đã biết hai kết quả đầu. Performance profiles được đề xuất trong benchmark
+plan nhưng không tính trên mẫu này
+\cite{DolanMoreProfiles}; ba test case với một lượt mỗi case chưa tạo cơ sở
+cho kiểm định suy luận nhiều bộ dữ liệu \cite{Demsar2006}.
 
 \section{Thảo luận và giới hạn nghiên cứu}
 \subsection{Những điều đã được chứng minh trong mô hình}

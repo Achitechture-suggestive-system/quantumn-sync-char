@@ -2,7 +2,7 @@
 
 Ngày lập: 30/11/2026. Snapshot ứng dụng được khảo sát: `a5ffc2372deb95efeaca3a3ceffd55d5db43555f`.
 
-**Trạng thái: protocol, corpus, oracle và runner đã triển khai; đã chạy development pilot và một mẫu test nhỏ.** Không chạy đủ 24 test hay validation do người dùng giới hạn khoảng 50 prompt và GPU chạm ngưỡng dừng 82°C. Không tạo nhãn tham chiếu ngữ nghĩa. Ticket đã xem trước đây vẫn chỉ là development, không dùng làm kết quả held-out. Kết quả đo và giới hạn xem ở [báo cáo benchmark](LLM_VS_MATH_BENCHMARK_RESULTS.md).
+**Trạng thái: protocol, corpus, oracle và runner đã triển khai; đã chạy development pilot và ba test mẫu.** Tổng lượng inference được đối chiếu từ raw manifests là 48 prompt sinh kết quả và ba warm-up. Run đầu chạm ngưỡng dừng 82°C; sau khi GPU hạ nhiệt, một case F2-N08 được thêm và hoàn tất ở tối đa 74°C. Chỉ 3/24 test đã chạy; validation/diagnostic và nhãn tham chiếu ngữ nghĩa chưa có. Case F2-N08 được chọn sau khi đã thấy hai kết quả đầu, nên kết quả này là pilot mô tả chứ không phải sample mù. Ticket đã xem trước đây vẫn chỉ là development. Kết quả đo và giới hạn xem ở [báo cáo benchmark](LLM_VS_MATH_BENCHMARK_RESULTS.md).
 
 ## 1. Câu hỏi cần trả lời
 
@@ -159,7 +159,7 @@ Human-in-the-loop có thể nghiên cứu riêng sau đó: cùng input, phân b�
 | B2 | Oracle độc lập E0, force CP small, H0 và mutation tests | Đã thêm oracle/checker độc lập, đối chiếu ca nhỏ và mutation cost/hard rule |
 | B3 | Batch runner L1/L5/C0, logging, resume, timeout/status; scorer chung độc lập | Đã thêm runner, raw artifacts, resume, CSV/JSON/Markdown và GPU telemetry; 8 test benchmark mới qua |
 | B4 | Chạy 6 dev rồi 6 validation, sửa lỗi ở dev; khóa phiên bản cuối | Đã chạy đủ 6 dev một lượt; validation chưa chạy theo giới hạn prompt/nhiệt |
-| B5 | Chạy 24 test + diagnostic, tổng hợp bảng/plots, error analysis | Chỉ chạy 2/24 test mẫu đã chọn trước inference; recipe L5 cho ca 50 bị hủy khi GPU đạt 82°C; không tuyên bố full held-out run |
+| B5 | Chạy 24 test + diagnostic, tổng hợp bảng/plots, error analysis | Đã chạy 3/24 test; hai ca chọn trước, thêm F2-N08 sau pilot đầu. L5-N50 bị hủy ở 82°C; case bổ sung đạt tối đa 74°C. Không chạy validation/diagnostic hoặc đủ holdout; 48 prompt + 3 warm-up |
 | B6, tùy chọn | Equal-wall-time, sensitivity objective, hybrid hoặc semantic annotation | Protocol bổ sung riêng; không đổi số liệu primary |
 
 Ước lượng ban đầu B0–B5 là 5–7 buổi; lượt demo/nghiên cứu này được thu nhỏ sau khi đo runtime GPU thật. Mỗi mốc code/test/docs → review staged diff/secret scan → Conventional Commit → push feature → kiểm SHA/CI. Không merge main, không stage hàng loạt `runs/`, không sửa artifacts lịch sử.
@@ -205,4 +205,4 @@ Mỗi episode lưu input/code/request/response hash, method/recipe/budget/repeat
 - **[S3] Dolan & Moré, 2002.** *Benchmarking optimization software with performance profiles*, Mathematical Programming 91:201–213, DOI `10.1007/s101070100263`. Tham khảo tổng hợp phân bố hiệu năng; profile chỉ có nghĩa khi tiêu chí hoàn thành/mẫu số thống nhất. [Nhà xuất bản](https://doi.org/10.1007/s101070100263), [bản tác giả](https://arxiv.org/abs/cs/0102001).
 - **[S4] Demšar, 2006.** *Statistical Comparisons of Classifiers over Multiple Data Sets*, JMLR 7:1–30. Tham khảo so sánh paired qua nhiều dataset/case và kiểm định nhiều phương pháp; áp dụng cho benchmark này là thiết kế được đề xuất, không là bằng chứng power hoặc independence sẵn có. [JMLR](https://www.jmlr.org/papers/v7/demsar06a.html).
 
-Các quy mô, splits, ngân sách và tiêu chí ở tài liệu này là lựa chọn thiết kế benchmark của dự án, không nhận là cấu hình chuẩn được các nguồn trên chứng minh tối ưu. Kết quả thực đo một mẫu nhỏ nằm ở [báo cáo benchmark](LLM_VS_MATH_BENCHMARK_RESULTS.md); không suy rộng từ hai test case hoặc báo semantic metric khi không có nhãn độc lập.
+Các quy mô, splits, ngân sách và tiêu chí ở tài liệu này là lựa chọn thiết kế benchmark của dự án, không nhận là cấu hình chuẩn được các nguồn trên chứng minh tối ưu. Kết quả thực đo một mẫu nhỏ nằm ở [báo cáo benchmark](LLM_VS_MATH_BENCHMARK_RESULTS.md); không suy rộng từ ba test case hoặc báo semantic metric khi không có nhãn độc lập.

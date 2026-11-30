@@ -16,6 +16,7 @@ from .studio_sessions import checkpoints, load_checkpoint, save_checkpoint
 from .studio_uncertainty import review_interaction_cases
 from .studio_semantic_ui import edit_frame, show_frame, show_source_coverage
 from .studio_semantics import SCHEMA
+from .studio_views import inference_receipt
 
 
 def commit_revision(architecture: Architecture, event: dict, *, proposals: list[dict] | None = None,
@@ -40,7 +41,7 @@ def commit_revision(architecture: Architecture, event: dict, *, proposals: list[
 
 def show_live_review(architecture: Architecture) -> None:
     st.html('<span id="studio-live" class="qs-anchor"></span>')
-    with st.expander("Phân tích yêu cầu hiện tại bằng Ollama"):
+    with st.expander("Phân tích yêu cầu hiện tại bằng Ollama", expanded=True):
         if st.session_state.studio_pending:
             st.info("Bấm Phân tích sơ đồ để lưu chỉnh sửa trước khi gọi model hoặc review.")
             return
@@ -49,13 +50,14 @@ def show_live_review(architecture: Architecture) -> None:
                                                    "SEPARATION": "Quy tắc bắt buộc tách"}[item])
         available = [item.id for item in architecture.requirements if task != "QUALITY" or item.kind == "NFR"]
         selected = st.multiselect("Nguồn gửi Ollama", available, default=available[:4], max_selections=8)
-        model = st.text_input("Model Ollama", value="qwen3:4b", max_chars=100)
-        method = st.selectbox("Cách trích xuất", ["SENTENCE", "DIRECT"],
+        model_panel, method_panel = st.columns([1, 2])
+        model = model_panel.text_input("Model Ollama", value="qwen3:4b", max_chars=100)
+        method = method_panel.selectbox("Cách trích xuất", ["SENTENCE", "DIRECT"],
                               format_func=lambda value: "Theo câu: đề xuất rồi đọc frame (@3)" if value == "SENTENCE" else "Một lượt đầy đủ (@2)")
         if method == "SENTENCE":
             st.caption("Quote được tra từ span nguồn. Claim và frame vẫn do LLM đề xuất qua hai bước; không phải hai người xác nhận. "
                        "Mâu thuẫn giữ lại để review. Mỗi lượt giới hạn 24 đoạn/24 claim; số call tăng theo claim.")
-        if st.button("Phân tích bằng Ollama", disabled=not selected or not model.strip()):
+        if st.button("Phân tích bằng Ollama", type="primary", disabled=not selected or not model.strip()):
             try:
                 with st.spinner("Ollama đang đọc yêu cầu…"):
                     run = extract_proposals(architecture, selected, task, model.strip(), method=method)
@@ -69,8 +71,7 @@ def show_live_review(architecture: Architecture) -> None:
                 st.error(str(exc))
         run = st.session_state.get("studio_last_inference")
         if run:
-            st.caption(f"{run['model']} · {run['ollama_version']} · {len(run['proposals'])} đề xuất · "
-                       f"{run['tokens']} token · {run.get('prompt_version', 'LEGACY')} · {run['recorded_at']}")
+            st.html(inference_receipt(run))
             for issue in run.get("run_issues", []):
                 st.warning(issue)
         items = st.session_state.get("studio_live_proposals", [])

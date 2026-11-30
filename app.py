@@ -34,7 +34,7 @@ from eqcr.studio_semantics import clause_reviews
 from eqcr.studio_uncertainty import cases_are_current, conservative_order, score_bounds
 from eqcr.studio_views import (
     candidate_card, conflict_evidence, constraint_cards, constraint_subject, cost_matrix, diagram_header, interaction_cards,
-    iso_evidence, iso_route_preview, quantum_cards, requirement_cards, review_receipt,
+    iso_evidence, iso_route_preview, quantum_cards, requirement_cards, review_receipt, section_heading,
 )
 
 
@@ -492,10 +492,11 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         return [], False, None
     preferences = st.session_state.studio_weights
     ranking = st.session_state.studio_ranking
+    st.caption("Chọn cách ưu tiên, rồi chọn A / B / C để xem trực tiếp trên sơ đồ đầu ra.")
+    for column, (label, preset) in zip(st.columns(len(REVIEW_PRESETS)), REVIEW_PRESETS.items(), strict=True):
+        active = preset == (preferences, ranking)
+        column.button(label, on_click=set_review_priority, args=preset, type="primary" if active else "secondary", width="stretch")
     with st.expander("Ưu tiên phân nhóm và trọng số"):
-        for column, (label, preset) in zip(st.columns(len(REVIEW_PRESETS)), REVIEW_PRESETS.items(), strict=True):
-            active = preset == (preferences, ranking)
-            column.button(label, on_click=set_review_priority, args=preset, type="primary" if active else "secondary", width="stretch")
         for column, (name, label) in zip(st.columns(4), WEIGHT_FIELDS, strict=True):
             key = f"studio_weight_{name}"
             st.session_state.setdefault(key, getattr(st.session_state.studio_weights, name))
@@ -584,7 +585,8 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         status = ("Không trội trong tập tìm" if candidate.id in frontier_ids else "Đã có phương án trội") if large else "Pareto" if candidate.id in frontier_ids else "Ngoài Pareto"
         return f"{candidate.id} · {len(candidate.groups)} Quantum · {status}"
 
-    show_all = st.checkbox("Cho chọn từ toàn bộ tập khả thi đã tìm" if large else "Cho chọn từ toàn bộ phương án khả thi")
+    with st.expander("Tùy chọn tập ứng viên"):
+        show_all = st.checkbox("Cho chọn từ toàn bộ tập khả thi đã tìm" if large else "Cho chọn từ toàn bộ phương án khả thi")
     default_order = sorted(result.frontier, key=lambda item: ranking_key(item, Preferences(), "WEIGHTED"))
     initial_left = default_order[0]
     defaults = list(dict.fromkeys([initial_left, best, *default_order]))[:3]
@@ -625,7 +627,7 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
 
     axis_weights = preferences.vector
     baseline = candidates[0]
-    details_panel.html(cost_matrix(AXES, axis_weights, candidates, slots))
+    matrix = cost_matrix(AXES, axis_weights, candidates, slots)
     intervals = {item.id: score_bounds(architecture, item, preferences) for item in candidates}
     if uncertain:
         details_panel.dataframe([
@@ -654,6 +656,8 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
         for slot, item in zip(slots, candidates, strict=True)
     )
     details_panel.html(f'<div class="qs-candidate-grid">{cards}</div>')
+    with details_panel.expander("Ma trận chi phí · đối chiếu năm tiêu chí"):
+        st.html(matrix)
     details_panel.caption("Điểm so sánh là chi phí thiết kế. Độ trễ và độ tin cậy cần được đo riêng.")
     with details_panel:
         show_prediction_comparison(candidates, plans)
@@ -751,33 +755,45 @@ architecture = st.session_state.architecture
 replay = st.session_state.get("studio_replay")
 
 header = st.empty()
-show_oracle_cases(architecture, replay)
-workspace = st.container(key="studio_workspace", border=st.session_state.studio_analyzed and not st.session_state.studio_pending)
+st.html(section_heading("01", "Không gian kiến trúc", "Chỉnh trên sơ đồ đầu vào. Chọn phương án để đối chiếu ngay với đầu ra."))
+workspace = st.container(key="studio_workspace")
 comparison_panel = workspace.container()
 board = workspace.container()
 details_panel = workspace.container()
 samples_panel = st.container()
 nfr_panel = st.container()
+lab_panel = st.container()
 evidence_panel = st.container()
 plans, no_solution, active_plan = [], False, None
 if st.session_state.studio_analyzed and not st.session_state.studio_pending:
     with comparison_panel:
         plans, no_solution, active_plan = show_comparison(architecture, details_panel, evidence_panel, replay)
     with nfr_panel:
+        st.html(section_heading("03", "Ánh xạ chất lượng", "Theo dấu NFR → characteristic ISO 25010 → component → Quantum.", anchor="studio-quality"))
         show_nfr_review(architecture, sorted(plans, key=lambda plan: plan['id'] != active_plan), replay)
 elif st.session_state.studio_pending:
     comparison_panel.info("Bấm Phân tích sơ đồ để cập nhật trade-off và truy vết.")
 
 if replay is None:
     with samples_panel:
+        st.html(section_heading("02", "LLM và Human Review", "Gửi yêu cầu cho Ollama, kiểm tra căn cứ và quyết định điều gì được đưa vào bộ giải."))
         show_live_review(architecture)
+        with st.container(border=True):
+            st.caption("REVIEW NÂNG CAO · NGUỒN, TƯƠNG TÁC VÀ RÀNG BUỘC")
+            show_duplicate_review(architecture)
+            show_interaction_review(architecture)
+            show_rule_policy_review(architecture)
+            show_evidence_review(architecture)
+        with st.container(border=True):
+            st.caption("CHẤT LƯỢNG VÀ QUYỀN SỞ HỮU DỮ LIỆU")
+            show_scenario_review(architecture)
+            show_boundary_review(architecture)
+
+with lab_panel:
+    st.html(section_heading("04", "Kiểm chứng và lịch sử", "Phát lại ca khó, đối chiếu oracle hoặc mở lại các quyết định đã lưu.", anchor="studio-lab"))
+    show_oracle_cases(architecture, replay)
+    if replay is None:
         show_session_history()
-        show_duplicate_review(architecture)
-        show_interaction_review(architecture)
-        show_rule_policy_review(architecture)
-        show_evidence_review(architecture)
-        show_scenario_review(architecture)
-        show_boundary_review(architecture)
         st.html('<span id="studio-ollama" class="qs-anchor"></span>')
         show_requirement_cases(architecture)
 
@@ -785,6 +801,8 @@ header.html(diagram_header(
     architecture, example=architecture == example, analyzed=st.session_state.studio_analyzed,
     pending=st.session_state.studio_pending, feasible=bool(plans), replay=replay[0] if replay else None,
     review_required=bool(evidence_blockers(architecture)),
+    inference=st.session_state.get("studio_last_inference"),
+    pending_proposals=sum(item.get("status") in {"REVIEW_REQUIRED", "DEFERRED"} for item in st.session_state.get("studio_live_proposals", [])),
 ))
 
 with board:

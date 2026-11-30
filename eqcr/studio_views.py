@@ -45,7 +45,8 @@ def requirement_origin(requirement) -> str:
 
 
 def diagram_header(architecture, *, example: bool, analyzed: bool, pending: bool, feasible: bool,
-                   replay: str | None = None, review_required: bool = False) -> str:
+                   replay: str | None = None, review_required: bool = False,
+                   inference: dict | None = None, pending_proposals: int = 0) -> str:
     name = f"Mô phỏng {replay}" if replay else "Ticket Support" if example else "Sơ đồ đang chỉnh"
     status = "Chờ phân tích"
     if pending:
@@ -55,21 +56,15 @@ def diagram_header(architecture, *, example: bool, analyzed: bool, pending: bool
     elif analyzed:
         status = "Có kết quả phân tích" if feasible else "Không có phương án khả thi"
     status_tone = "warn" if pending or review_required or analyzed and not feasible else "accent" if analyzed else "neutral"
-    links = ['<a href="#studio-diagrams">Sơ đồ</a>', '<a href="#studio-oracles">Ca khó và oracle</a>']
+    links = ['<a href="#studio-diagrams">Không gian kiến trúc</a>']
     if not replay:
-        links.append('<a href="#studio-live">Ollama và review</a>')
-        links.append('<a href="#studio-ollama">Requirement Ollama</a>')
-        links.append('<a href="#studio-boundaries">Hợp đồng và ownership</a>')
-        if any(item.kind == "NFR" for item in architecture.requirements):
-            links.append('<a href="#studio-scenarios">Quality scenario</a>')
+        links.append('<a href="#studio-live">LLM & Human Review</a>')
     if analyzed and not pending:
         if any(item.kind == "NFR" for item in architecture.requirements):
-            links.append('<a href="#studio-iso">Ánh xạ ISO</a>')
-        links.append('<a href="#studio-tradeoffs">So sánh</a>')
+            links.append('<a href="#studio-quality">Ánh xạ chất lượng</a>')
         if feasible:
             links.append('<a href="#studio-trace">Truy vết</a>')
-            if not replay:
-                links.append('<a href="#studio-review">Human Review</a>')
+    links.append('<a href="#studio-lab">Kiểm chứng & lịch sử</a>')
     counters = "".join(
         f'<div><dt>{label}</dt><dd>{value}</dd></div>'
         for label, value in (
@@ -77,16 +72,41 @@ def diagram_header(architecture, *, example: bool, analyzed: bool, pending: bool
             ("Requirement", len(architecture.requirements)),
         )
     )
+    llm_note = f"{pending_proposals} đề xuất chờ review" if pending_proposals else "Chạy model trên yêu cầu của bạn"
+    llm_state = tag(f"{inference['model']} · Đã nhận phản hồi", "accent") if inference else tag("LLM chưa chạy trong phiên", "neutral")
     return f"""
     <header class="qs-header">
-        <div class="qs-header-context">{escape(name)} {tag(status, status_tone)}</div>
+        <div class="qs-header-context"><span class="qs-brand"><span class="qs-brand-mark" aria-hidden="true">Q</span> EQCR / QAME</span>
+        <span class="qs-project">{escape(name)} {tag(status, status_tone)}</span></div>
         <div class="qs-header-main">
-            <div><h1>Quantum Studio</h1><p>Phân chia kiến trúc, đối chiếu yêu cầu và so sánh trade-off.</p></div>
+            <div><p class="qs-eyebrow">ARCHITECTURE WORKBENCH</p><h1>Quantum Studio<span>.</span></h1>
+            <p>Từ component đến Quantum. Mỗi lựa chọn đều có căn cứ.</p></div>
             <dl class="qs-header-counts">{counters}</dl>
         </div>
         <nav class="qs-nav" aria-label="Đi tới phần">{"".join(links)}</nav>
     </header>
+    <div class="qs-workflow" aria-label="Cách chạy demo">
+        <a href="#studio-diagrams"><span class="qs-step">01</span><div><strong>Dựng đầu vào</strong><p>Component · requirement · SYNC / ASYNC</p></div></a>
+        <a href="{'#studio-lab' if replay else '#studio-live'}"><span class="qs-step">02</span><div><strong>Phân tích & review</strong><p>{escape(llm_note)}</p></div></a>
+        <a href="{'#studio-tradeoffs' if analyzed and not pending else '#studio-diagrams'}"><span class="qs-step">03</span><div><strong>Chọn Quantum</strong><p>So sánh chi phí và đánh đổi giữa các phương án</p></div></a>
+    </div>
+    <div class="qs-session-line">{llm_state}<span>Đề xuất kiến trúc cần review · Chất lượng vận hành chưa đo</span></div>
     """
+
+
+def section_heading(number: str, title: str, description: str, *, anchor: str = "") -> str:
+    identifier = f' id="{escape(anchor, quote=True)}"' if anchor else ""
+    return f'<div class="qs-section"{identifier}><span class="qs-section-number">{escape(number)}</span><div><h2>{escape(title)}</h2><p>{escape(description)}</p></div></div>'
+
+
+def inference_receipt(run: dict) -> str:
+    """Present recorded inference metadata without implying semantic acceptance."""
+    return f'''<article class="qs-inference">
+        <div class="qs-card-top"><span class="qs-eyebrow">PHẢN HỒI OLLAMA</span>{tag("LLM_PROPOSAL · Bản gốc", "neutral")}</div>
+        <div class="qs-inference-main"><strong>{escape(run['model'])}</strong><span>{len(run['proposals'])} đề xuất</span><span>{run['tokens']} token</span></div>
+        <p>Ollama {escape(run['ollama_version'])} · {escape(run.get('prompt_version', 'LEGACY'))} · {escape(run['recorded_at'])}</p>
+        <p class="qs-code">{escape(run['id'])}</p>
+    </article>'''
 
 
 def iso_evidence(requirement, suggestions, mentions, confirmed, names: dict[str, str], *, simulation: bool = False) -> str:
@@ -246,7 +266,7 @@ def candidate_card(slot, candidate, *, baseline, axes, weights, points, plan, na
     )
     why = f'<ul class="qs-drivers">{drivers}</ul>' if drivers else '<p class="qs-muted">Tổng chi phí bằng 0 ở các tiêu chí đã khai báo.</p>'
     return f"""
-    <article class="qs-card qs-candidate{' qs-candidate--first' if ranked else ''}">
+    <article class="qs-card qs-candidate{' qs-candidate--first' if ranked else ''}{' qs-candidate--displayed' if displayed else ''}">
         <div class="qs-card-top"><span class="qs-code">{slot} · {escape(candidate.id)}</span><div class="qs-tags">{status}</div></div>
         <div class="qs-score"><strong>{f'{interval.lower}–{interval.upper}' if interval else total}</strong><span>{'khoảng điểm' if interval else 'điểm trọng số'}</span><span>{len(plan["groups"])} Quantum</span></div>
         <div class="qs-cost-bar" role="img" aria-label="{escape(bars_label)}">{bars}</div>

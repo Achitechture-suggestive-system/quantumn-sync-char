@@ -10,6 +10,8 @@ Tài liệu này hướng dẫn đọc những gì checkout hiện thực sự t
 
 Giao diện mặc định là Quantum Studio. Xem [pipeline và kịch bản Ticket Support](demo/QUANTUM_STUDIO.md) để chạy từ component đến Human Review và trade-off. Phần đọc bên dưới mô tả pipeline nghiên cứu lưu trữ.
 
+[Giao diện Studio ngày 30/11](demo/STUDIO_UI_REDESIGN.md) sắp xếp lối đi đầu vào → LLM/review → Quantum; ghi cách chọn phương án, xem phản hồi Ollama thật và các kiểm tra trình bày đã chạy.
+
 Rà soát hiện tại của Studio, các phép đối chứng và hướng nghiên cứu nằm trong [gap analysis ngày 26/11/2026](research/STUDIO_GAP_ANALYSIS_2026-11-26.md).
 
 [Tiến độ từng gap](research/STUDIO_COMPLETION_STATUS.md), [bảng đối chiếu nguồn](research/STUDIO_SOURCE_LEDGER.md), [quality scenario có điều kiện](research/STUDIO_QUALITY_SCENARIOS.md) và [hợp đồng boundary/ownership cùng probe cục bộ](research/STUDIO_BOUNDARY_EVIDENCE.md) ghi các mốc triển khai tiếp theo và giới hạn đã kiểm tra.

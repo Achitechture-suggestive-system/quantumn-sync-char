@@ -1,5 +1,7 @@
 # Quantum Studio
 
+[Bố cục giao diện mới và cách bấm từng bước](STUDIO_UI_REDESIGN.md) mô tả lối đi từ đầu vào, Ollama/Human Review đến chọn phương án, cùng kiểm tra desktop và màn hình nhỏ.
+
 Phạm vi hiện tại là [demo và nghiên cứu phân chia Quantum](../research/DEMO_RESEARCH_SCOPE.md). Không cần tài khoản/xác thực danh tính hoặc bằng chứng deploy production; G5 được chấp nhận là giới hạn nghiên cứu. [Lượt chạy thật mới và cách tự bấm review](STUDIO_RESEARCH_DEMO_VALIDATION.md) ghi input → Ollama → correction → đặc tính/Quantum → trade-off, cùng checkpoint để mở lại.
 
 ## Demo trong 60 giây
@@ -7,7 +9,7 @@ Phạm vi hiện tại là [demo và nghiên cứu phân chia Quantum](../resear
 1. Mở app và kéo component hoặc kho trong **Sơ đồ đầu vào**. Bấm component để sửa tập characteristics. Dùng **Nối** rồi chọn hai đầu để tạo cạnh. Bấm nhãn cạnh để đổi Sync/Async, mức ảnh hưởng và căn cứ. Dùng **Bắt buộc tách** để thêm cặp có ràng buộc.
 2. Mở **Requirements** dưới sơ đồ đầu vào rồi bấm **+ Requirement**. Chọn loại **NFR**, ghi nội dung, chọn **Component phụ trách** và bấm **Phân tích sơ đồ**. Bạn cũng có thể gắn nguồn cho characteristic thủ công trong trình chỉnh component.
 3. Trong **Ánh xạ NFR vào ISO/IEC 25010:2023**, chọn NFR và xem bảng **Tuyến ánh xạ component → Quantum** theo từng phương án. Sửa danh sách **Component ứng viên** rồi bấm **Xác nhận gán ISO** để tính lại cách phân nhóm. Chọn **Chia theo characteristics** để ưu tiên cách nhóm theo đặc tính. **Chia theo SYNC** là chế độ mặc định.
-4. Ngay đầu vùng **So sánh phương án**, chọn ứng viên cho A/B/C rồi chọn ô cần vẽ ở **Phương án hiển thị trên sơ đồ**. Sơ đồ đầu ra và hồ sơ truy vết dùng chung lựa chọn đó. Mở **Ưu tiên phân nhóm và trọng số** để đổi cách xếp hạng. **Ma trận chi phí** bên dưới sơ đồ hiện số đơn vị của A/B/C và chênh lệch so với A.
+4. Ngay đầu vùng **So sánh phương án**, bấm cách ưu tiên, chọn ứng viên cho A/B/C rồi chọn ô cần vẽ ở **Phương án hiển thị trên sơ đồ**. Sơ đồ đầu ra và hồ sơ truy vết dùng chung lựa chọn đó. Mở **Ưu tiên phân nhóm và trọng số** để chỉnh hệ số. Mở **Ma trận chi phí · đối chiếu năm tiêu chí** bên dưới các thẻ để xem số đơn vị của A/B/C và chênh lệch so với A.
 5. Trong **Hồ sơ và truy vết**, mở thẻ **Quantum**, **Tương tác**, **Kho và ràng buộc** hoặc **Requirements**. Thẻ Requirements nối đặc tính với component và Quantum, đồng thời đánh dấu mã chưa gắn. Bạn cũng có thể bấm mã requirement ngay trên sơ đồ để mở nguồn.
 6. Trong **Human Review**, bấm **Chọn A**, **Chọn B**, **Chọn C** hoặc nhập điều cần sửa rồi chọn **Yêu cầu chỉnh**. Biên bản hiện lựa chọn, thời điểm và ghi chú. Nút tải xuất hồ sơ JSON.
 

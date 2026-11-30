@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timezone
+from collections.abc import Callable
 from hashlib import sha256
 import json
+import time
 from uuid import uuid4
 
 from . import ollama, storage
@@ -145,7 +147,9 @@ def build_request(architecture: Architecture, preferences: Preferences, ranking:
             "messages": [{"role": "system", "content": instructions}, {"role": "user", "content": text}]}
 
 
-def propose_quanta(architecture: Architecture, preferences: Preferences, ranking: str, model: str = "qwen3:4b") -> dict:
+def propose_quanta(architecture: Architecture, preferences: Preferences, ranking: str, model: str = "qwen3:4b",
+                   *, before_stage: Callable[[int, str], None] | None = None) -> dict:
+    run_started = time.perf_counter()
     request = build_request(architecture, preferences, ranking, model)
     details = next((item for item in ollama.list_model_details() if item["name"] == model), None)
     if details is None:
@@ -164,18 +168,28 @@ def propose_quanta(architecture: Architecture, preferences: Preferences, ranking
     try:
         seen = {}
         for stage_index, focus in enumerate(FOCI, 1):
+            if before_stage is not None:
+                before_stage(stage_index, focus)
             request = build_request(architecture, preferences, ranking, model, focus=focus, avoid=list(seen))
             request_name = "request.json" if stage_index == 1 else f"stage-{stage_index:02d}-request.json"
             response_name = "response.json" if stage_index == 1 else f"stage-{stage_index:02d}-response.json"
             storage._write_json(folder / request_name, request)
             stage = {"stage": stage_index, "focus": focus, "focus_provenance": "ARCHITECTURAL_POLICY",
                      "request_file": request_name, "response_file": response_name,
-                     "request_sha256": digest(request), "status": "REQUESTED"}
+                     "request_sha256": digest(request), "requested_at": datetime.now(timezone.utc).isoformat(),
+                     "status": "REQUESTED"}
             run["stages"].append(stage)
             storage._write_json(folder / "manifest.json", run)
+            stage_started = time.perf_counter()
             response = ollama._request("/api/chat", payload=request, timeout=240)
+            stage_elapsed = time.perf_counter() - stage_started
             storage._write_json(folder / response_name, response)
-            stage.update(response_sha256=digest(response), tokens=response.get("eval_count"), status="RESPONSE_RECEIVED")
+            stage.update(response_sha256=digest(response), tokens=response.get("eval_count"),
+                         client_elapsed_seconds=stage_elapsed, response_received_at=datetime.now(timezone.utc).isoformat(),
+                         ollama_total_duration_ns=response.get("total_duration"),
+                         ollama_load_duration_ns=response.get("load_duration"),
+                         ollama_prompt_eval_count=response.get("prompt_eval_count"),
+                         ollama_eval_count=response.get("eval_count"), status="RESPONSE_RECEIVED")
             run["tokens"] += response.get("eval_count") or 0
             run["done_reason"] = response.get("done_reason")
             if stage_index == 1:
@@ -199,9 +213,13 @@ def propose_quanta(architecture: Architecture, preferences: Preferences, ranking
                     "provenance": "LLM_PROPOSAL", "status": "REVIEW_REQUIRED"})
             if len(seen) >= 3:
                 break
-        run.update(status="REVIEW_REQUIRED", proposals_digest=digest(run["proposals"]), completed_at=datetime.now(timezone.utc).isoformat())
+            storage._write_json(folder / "manifest.json", run)
+        run.update(status="REVIEW_REQUIRED", proposals_digest=digest(run["proposals"]),
+                   total_client_elapsed_seconds=time.perf_counter() - run_started,
+                   completed_at=datetime.now(timezone.utc).isoformat())
     except (ollama.OllamaError, ValueError, TypeError, KeyError, AttributeError) as exc:
-        run.update(status="FAILED", error=str(exc))
+        run.update(status="FAILED", error=str(exc), total_client_elapsed_seconds=time.perf_counter() - run_started,
+                   completed_at=datetime.now(timezone.utc).isoformat())
         storage._write_json(folder / "manifest.json", run)
         raise ollama.OllamaError(f"Chưa có phương án Quantum từ LLM: {exc}. Run: {run['id']}") from exc
     storage._write_json(folder / "manifest.json", run)

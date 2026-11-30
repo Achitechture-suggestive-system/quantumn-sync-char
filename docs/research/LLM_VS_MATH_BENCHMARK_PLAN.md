@@ -2,7 +2,7 @@
 
 Ngày lập: 30/11/2026. Snapshot ứng dụng được khảo sát: `a5ffc2372deb95efeaca3a3ceffd55d5db43555f`.
 
-**Trạng thái: kế hoạch, chưa chạy benchmark mới, chưa tạo bộ test mới hoặc nhãn độc lập.** Lượt Ticket đã quan sát là development smoke, không dùng làm kết quả held-out. Phạm vi là công cụ nghiên cứu/demo cục bộ, không thêm deploy hoặc xác thực danh tính.
+**Trạng thái: protocol, corpus, oracle và runner đã triển khai; đã chạy development pilot và một mẫu test nhỏ.** Không chạy đủ 24 test hay validation do người dùng giới hạn khoảng 50 prompt và GPU chạm ngưỡng dừng 82°C. Không tạo nhãn tham chiếu ngữ nghĩa. Ticket đã xem trước đây vẫn chỉ là development, không dùng làm kết quả held-out. Kết quả đo và giới hạn xem ở [báo cáo benchmark](LLM_VS_MATH_BENCHMARK_RESULTS.md).
 
 ## 1. Câu hỏi cần trả lời
 
@@ -154,15 +154,15 @@ Human-in-the-loop có thể nghiên cứu riêng sau đó: cùng input, phân b�
 
 | Mốc | Công việc | Đầu ra/điều kiện qua |
 |---|---|---|
-| B0 | Khóa protocol, objective, recipes, seed, split và chỉ số | Manifest versioned, code/model digests, danh sách outputs; chưa mở test |
-| B1 | Tạo 36 core + 6 diagnostic, provenance và source IDs; kiểm witness/split | Corpus/schema validator; input freeze và oracle artifacts tách khỏi prompt |
-| B2 | Oracle độc lập E0, force CP small, H0 và mutation tests | Không mismatch rule/vector; bộ kiểm bắt được lỗi cố ý |
-| B3 | Batch runner L1/L5/C0, logging, resume, timeout/status; scorer chung độc lập | Smoke TEST_ONLY không gọi model; CLI/help và artifacts đầy đủ |
-| B4 | Chạy 6 dev rồi 6 validation, sửa lỗi ở dev; khóa phiên bản cuối | Pilot có raw thật; nếu thay recipe sau validation phải freeze lại, test vẫn chưa xem |
-| B5 | Chạy 24 test + diagnostic, tổng hợp bảng/plots, error analysis | Không loại failure; report/manifest có hash, CI và giới hạn; không tune theo test |
+| B0 | Khóa protocol, objective, recipes, seed, split và chỉ số | Đã khóa manifest, objective WEIGHTED và recipe L1/L5; fixture hash trong corpus manifest |
+| B1 | Tạo 36 core + 6 diagnostic, provenance và source IDs; kiểm witness/split | Đã tạo corpus PREPARED_FIXTURE, split 6/6/24, witness chỉ chứng minh khả thi |
+| B2 | Oracle độc lập E0, force CP small, H0 và mutation tests | Đã thêm oracle/checker độc lập, đối chiếu ca nhỏ và mutation cost/hard rule |
+| B3 | Batch runner L1/L5/C0, logging, resume, timeout/status; scorer chung độc lập | Đã thêm runner, raw artifacts, resume, CSV/JSON/Markdown và GPU telemetry; 8 test benchmark mới qua |
+| B4 | Chạy 6 dev rồi 6 validation, sửa lỗi ở dev; khóa phiên bản cuối | Đã chạy đủ 6 dev một lượt; validation chưa chạy theo giới hạn prompt/nhiệt |
+| B5 | Chạy 24 test + diagnostic, tổng hợp bảng/plots, error analysis | Chỉ chạy 2/24 test mẫu đã chọn trước inference; recipe L5 cho ca 50 bị hủy khi GPU đạt 82°C; không tuyên bố full held-out run |
 | B6, tùy chọn | Equal-wall-time, sensitivity objective, hybrid hoặc semantic annotation | Protocol bổ sung riêng; không đổi số liệu primary |
 
-Ước lượng triển khai B0–B5 khoảng 5–7 buổi làm việc, chưa cam kết runtime inference; đo và chốt lịch máy sau pilot. Mỗi mốc code/test/docs → review staged diff/secret scan → Conventional Commit → push feature → kiểm SHA/CI. Không merge main, không stage hàng loạt `runs/`, không sửa artifacts lịch sử.
+Ước lượng ban đầu B0–B5 là 5–7 buổi; lượt demo/nghiên cứu này được thu nhỏ sau khi đo runtime GPU thật. Mỗi mốc code/test/docs → review staged diff/secret scan → Conventional Commit → push feature → kiểm SHA/CI. Không merge main, không stage hàng loạt `runs/`, không sửa artifacts lịch sử.
 
 ## 11. Công cụ hiện có và phần chưa có
 
@@ -179,7 +179,7 @@ Lệnh regression hiện có:
 .\.venv\Scripts\python.exe -m compileall -q app.py research_app.py eqcr tests
 ```
 
-Cần bổ sung batch runner cho direct Quantum LLM, oracle E0 độc lập, dataset manifest/split, per-stage client timestamps, hardware metadata, CSV aggregator và plots. Không cung cấp lệnh `run_llm_vs_math_benchmark.py` như thể đã tồn tại. `scripts/studio_evaluation.py` không thay thế phần này; runner scale hiện tại cũng chưa lặp, chưa ghi đủ RAM/GPU hoặc chấm direct model partitions.
+Các thành phần mới nằm trong `eqcr/studio_benchmark_cases.py`, `eqcr/studio_benchmark_oracle.py`, `scripts/run_quantum_partition_benchmark.py` và `scripts/summarize_quantum_partition_benchmark.py`. `scripts/studio_evaluation.py` không thay thế benchmark phân hoạch; runner scale tổng hợp cũ vẫn là một đối chứng khác.
 
 Artifacts đề xuất, **chưa tạo**:
 
@@ -205,4 +205,4 @@ Mỗi episode lưu input/code/request/response hash, method/recipe/budget/repeat
 - **[S3] Dolan & Moré, 2002.** *Benchmarking optimization software with performance profiles*, Mathematical Programming 91:201–213, DOI `10.1007/s101070100263`. Tham khảo tổng hợp phân bố hiệu năng; profile chỉ có nghĩa khi tiêu chí hoàn thành/mẫu số thống nhất. [Nhà xuất bản](https://doi.org/10.1007/s101070100263), [bản tác giả](https://arxiv.org/abs/cs/0102001).
 - **[S4] Demšar, 2006.** *Statistical Comparisons of Classifiers over Multiple Data Sets*, JMLR 7:1–30. Tham khảo so sánh paired qua nhiều dataset/case và kiểm định nhiều phương pháp; áp dụng cho benchmark này là thiết kế được đề xuất, không là bằng chứng power hoặc independence sẵn có. [JMLR](https://www.jmlr.org/papers/v7/demsar06a.html).
 
-Các quy mô, splits, ngân sách và tiêu chí ở tài liệu này là lựa chọn thiết kế benchmark của dự án, không nhận là cấu hình chuẩn được các nguồn trên chứng minh tối ưu. Không có số liệu benchmark mới hoặc semantic metric được công bố trong mốc lập kế hoạch.
+Các quy mô, splits, ngân sách và tiêu chí ở tài liệu này là lựa chọn thiết kế benchmark của dự án, không nhận là cấu hình chuẩn được các nguồn trên chứng minh tối ưu. Kết quả thực đo một mẫu nhỏ nằm ở [báo cáo benchmark](LLM_VS_MATH_BENCHMARK_RESULTS.md); không suy rộng từ hai test case hoặc báo semantic metric khi không có nhãn độc lập.

@@ -1,5 +1,12 @@
 # Changelog
 
+## LLM trả trực tiếp các nhóm Quantum — 2026-11-30
+
+- `21f0e23d26404f8e6e1da7e99c372c03bd1e589f` thêm nhánh component diagram → Ollama → group payload → kiểm hard constraints/chấm điểm → canvas, interaction và quality profiles. Nút chính **Phân tích Quantum bằng LLM** gửi bản đang chỉnh, nguồn Bộ giải được giữ riêng. Không đưa nhóm Pxxx vào pool LLM hoặc tự sửa group lỗi.
+- Tối đa năm lượt theo chính sách ưu tiên có ghi provenance, dừng khi có ba phân hoạch riêng qua kiểm tra. Kiểm coverage/duplicate/citation ID/hard rule, stale toàn bộ input, lỗi API/JSON/model chưa hoàn tất. Review sửa assignment/rationale/trade-off ghi HUMAN_DECISION, event ID, checkpoint và recompute; không sửa raw response hoặc tự nới constraint.
+- Ba run local được giữ nguyên; lượt @3 `studio-quantum-602814f180b34ec4b5e7f51545931966`: qwen3:4b, năm call/996 token, năm payload nhưng chỉ hai cách chia riêng, điểm 5/20. Ba bản trùng bị loại; chưa có human approval hoặc semantic metric. Kiểm độc lập xác nhận cả năm payload bằng đúng raw model response, hash lineage khớp và checkpoint chưa có review giả.
+- Local 386 tests qua; sau chỉnh giới hạn/form, 35 tests Studio liên quan và compile qua. [CI 46393879610](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46393879610) trên đúng implementation success, 386 tests và compile. Browser chọn B vẽ và truy vết `LLM-03`; review mặc định giữ lại. [Luồng và giới hạn thực nhận](../demo/STUDIO_LLM_QUANTUM_PARTITION.md).
+
 ## Thiết kế lại giao diện demo Quantum Studio — 2026-11-30
 
 - `48db4d4696f0756db8b3fa914fb528afb6102ad1` sắp xếp đầu trang thành ba lối đi: đầu vào, LLM/review và chọn Quantum. Đồng bộ màu xanh dương, chữ, nút, thẻ, trạng thái chọn và canvas input/output; giữ công thức, prompt, dữ liệu và hard constraints.

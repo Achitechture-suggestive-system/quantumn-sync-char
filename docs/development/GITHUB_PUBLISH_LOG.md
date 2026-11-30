@@ -1,5 +1,13 @@
 # Nhật ký publish GitHub
 
+## Phân hoạch do local LLM sinh trực tiếp — 2026-11-30
+
+- Implementation `21f0e23d26404f8e6e1da7e99c372c03bd1e589f` (`feat(studio): generate Quantum partitions directly with local LLM`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [Python CI 46393879610](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46393879610) completed success: 386 tests và compile.
+- Local: toàn bộ 386 tests qua; sau chỉnh recipe/form, 35 tests liên quan qua, compileall/diff check qua. Mười hai file được stage theo đường dẫn cụ thể; staged diff/secret-pattern scan qua. Không stage raw runs, checkpoint, PDF, log, cache hoặc credential; không sửa report hiện có.
+- Browser gọi qwen3:4b thật từ component canvas, sau đó hai lượt bổ sung có giới hạn để kiểm đa dạng; không có human approval được nhập. Run @3 năm call/996 token giữ hai phân hoạch LLM riêng, ba bản trùng, điểm tính lại 5/20. Mọi payload được đối chiếu bằng raw response và từng SHA-256; checkpoint giữ raw lineage và review rỗng. Đây là demo unblinded trên đầu vào prepared, không phải semantic accuracy hoặc kiểm chứng kiến trúc production.
+- Source mode, group origin, lỗi không phải INFEASIBLE, Pareto giới hạn trong pool và correction HUMAN_DECISION được giữ rõ trong UI/export. [Chi tiết audit, cách bấm và giới hạn model](../demo/STUDIO_LLM_QUANTUM_PARTITION.md).
+- Main `b087b19cf82ddb8cd0699c453859c3d2102a57af`, tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` không đổi. Commit tài liệu này ghi SHA/CI đã tồn tại, không điền trước SHA của chính nó.
+
 ## Giao diện demo Quantum Studio — 2026-11-30
 
 - Implementation `48db4d4696f0756db8b3fa914fb528afb6102ad1` (`feat(ui): redesign Quantum Studio demo workspace`) đã push `feat/quantum-tradeoff-workbench`; `git ls-remote` trả đúng SHA.

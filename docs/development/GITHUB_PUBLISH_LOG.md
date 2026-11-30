@@ -1,5 +1,12 @@
 # Nhật ký publish GitHub
 
+## Kết quả benchmark LLM và bộ giải toán — 2026-11-30
+
+- Code/harness commit `11b1390ac78c2a9ece83b3b20e2d5eee4ccb03ac` đã push trên `feat/quantum-tradeoff-workbench`; remote branch khớp SHA. [GitHub Actions 46441854942](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46441854942) completed success, regression/P1 suite và compile qua. Local full pytest: 394 passed; compileall qua.
+- Run thật dùng qwen3:4b, 42 generation prompts và 2 warm-up. Sáu development cùng hai test chạy; GPU đạt stop cap 82°C và lượt L5 của case N50 bị hủy trước prompt. Nhiệt development không được lấy mẫu; không chạy thêm inference. Validation và phần test chưa chạy được giữ là chưa đo.
+- Report LaTeX được cập nhật, XeLaTeX/Biber thành công, 29 trang A4, 34/34 bibliography entries được cite; render toàn bộ trang và kiểm kỹ cụm benchmark trang 17–19. PDF SHA-256 `66f046641bd894709c38223a788e11e9fb43f3fdb657b48f2342401aa7b193ba`; PDF, raw runs, build logs và ảnh render giữ local.
+- Không có human approval hoặc semantic labels. Mọi model proposal là `REVIEW_REQUIRED`; các điểm và feasibility là phép kiểm trên prepared fixtures. Remote `main` `b087b19cf82ddb8cd0699c453859c3d2102a57af` và P0 tag `02531985dd915318fc7a30f800c6b17bf9e6f95f` được xác nhận còn nguyên; không push lên `main` hay force. Commit tài liệu kế tiếp này ghi thông tin của code commit/CI đã tồn tại, không điền trước SHA của chính nó.
+
 ## Protocol đề xuất cho benchmark hai hướng — 2026-11-30
 
 - `901ae0dd56f958634a255b630bc6807ebd64470f` (`docs(research): define LLM and mathematical partition benchmark plan`) đã push `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [Python CI 46407150470](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46407150470) completed success: 386 tests và compile.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Benchmark mẫu LLM và tối ưu toán học — 2026-11-30
+
+- Commit `11b1390ac78c2a9ece83b3b20e2d5eee4ccb03ac` thêm runner corpus đóng băng, oracle độc lập cỡ nhỏ, phép chạy L1/L5, seed/CP-SAT và stop theo telemetry GPU. [CI 46441854942](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46441854942) success; regression cục bộ 394 tests và compileall qua.
+- Pilot đã chạy đủ 6 development và 2/24 test đã chọn trước inference. Tổng 44 Ollama API request gồm warm-up; GPU chạm stop cap 82°C nên L5 của test 50 component bị hủy trước prompt. Không chạy validation, test còn lại hoặc diagnostic; không có nhãn ngữ nghĩa độc lập và không báo accuracy.
+- Trên N06, exact oracle cho J*=8; L1/L5 tốt nhất là 14/13. Trên N50, CP-SAT primary objective OPTIMAL J=23, L1 J=59. Đây là điểm trên fixture/objective đã khai báo, không chứng minh kiến trúc thực tế. Mọi LLM proposal chưa qua human review, evidence ID tồn tại không đồng nghĩa entailment.
+- Cập nhật bản LaTeX tiếng Việt lên 29 trang/34 tài liệu tham khảo; XeLaTeX/Biber và kiểm trực quan đủ trang qua. PDF giữ local, không đưa vào Git. [Kết quả chi tiết](../research/LLM_VS_MATH_BENCHMARK_RESULTS.md), [build và PDF QA](../report/README.md).
+
 ## Kế hoạch benchmark LLM và toán — 2026-11-30
 
 - `901ae0dd56f958634a255b630bc6807ebd64470f` thêm [protocol đề xuất](../research/LLM_VS_MATH_BENCHMARK_PLAN.md): 36 core cases mới và 6 diagnostic, split 6/6/24, oracle độc lập cỡ nhỏ, H0/exhaustive/CP-SAT/L1/L5, chỉ số feasibility/diversity/gap/Pareto/runtime, ngân sách và lộ trình B0–B6.

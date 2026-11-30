@@ -64,7 +64,7 @@
 \begin{document}
 \begin{titlepage}
 \thispagestyle{empty}
-{\sffamily\small EQCR + QAME \hfill 29/11/2026\par}
+{\sffamily\small EQCR + QAME \hfill 30/11/2026\par}
 \vspace{2.1cm}
 \noindent{\color{ink}\fontsize{27}{33}\selectfont\bfseries
 Phân chia Architectural Quantum\\
@@ -82,8 +82,8 @@ minh họa hoặc từ một phản hồi có cấu trúc của mô hình ngôn 
 \vspace{1cm}
 \noindent\begin{tabularx}{\textwidth}{YYY}
 \toprule
-\textbf{370 kiểm thử} & \textbf{4 lượt SENTENCE} & \textbf{6/12/50 component}\\
-Regression của phiên bản chốt & 16 bản nháp qua 20 lời gọi & Các cỡ ca target đã chạy\\
+\textbf{394 kiểm thử} & \textbf{4 lượt SENTENCE} & \textbf{44 request benchmark}\\
+CI trên nhánh nghiên cứu ngày 30/11 & 16 bản nháp qua 20 lời gọi & 2/24 test; dừng theo nhiệt độ GPU\\
 \bottomrule
 \end{tabularx}
 \par
@@ -93,8 +93,9 @@ Không yêu cầu triển khai production hoặc xác thực danh tính.
 Đo và hiệu chuẩn chất lượng vận hành (G5) là giới hạn nghiên cứu được chấp nhận.
 \vspace{0.5cm}
 
-\noindent\small Phiên bản đối chiếu:
-\code{0937b315bf60ebe81aa71c5ad4776be0b9e7f55d}.\\
+\noindent\small Phiên bản báo cáo kiến trúc:
+\code{0937b315bf60ebe81aa71c5ad4776be0b9e7f55d}; benchmark bổ sung:
+\code{11b1390ac78c2a9ece83b3b20e2d5eee4ccb03ac}.\\
 Nhánh: \code{feat/quantum-tradeoff-workbench}.\\
 Nguồn, mã LaTeX và tài liệu tham khảo được cung cấp cùng báo cáo.
 \end{titlepage}
@@ -1116,13 +1117,125 @@ gây sức ép khác nhau cho thấy cần công bố status cùng điểm, khô
 nhất tìm được. D2 là snapshot trước C3; không dùng bảng này để nhận toàn bộ
 chế độ target đã được benchmark dưới cùng một mã.
 
-Regression hiện có 370 tests, gồm phân hoạch/chi phí, must-link/cannot-link,
+Snapshot kiến trúc ngày 29/11 có 370 tests, gồm phân hoạch/chi phí, must-link/cannot-link,
 oracle, protected repair, stale evidence, review, JSON/checkpoint,
 UNKNOWN, CP-SAT equivalence và target. Riêng C3 thêm 27 tests. Kiểm integer
 target được đối chiếu với Python trên mọi nghiệm của ca nhỏ. Compileall và
 JavaScript syntax cũng qua. CI của snapshot chốt là
 \href{https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46280613194}{run 46280613194}.
 Số test là quy mô kiểm phần mềm, không phải 370 mẫu LLM.
+
+\subsection{Benchmark mẫu LLM và tối ưu toán học}
+Để đo trực tiếp việc LLM tạo Quantum so với bộ giải, corpus mới được đóng băng
+ở 36 ca khả thi và sáu ca chẩn đoán. Sáu ca development được chạy đủ; chỉ hai
+trong 24 ca test được chọn trước inference đã chạy. Validation, 22 test còn lại
+và diagnostic chưa chạy. Đây là pilot có giới hạn, không phải benchmark hoàn
+chỉnh hay phép đo khái quát hóa. Track dùng objective WEIGHTED với trọng số
+$(3,6,1,2,2)$ theo thứ tự $(S,D,A,C,M)$ đã định nghĩa ở trên. LLM là bộ tạo
+ứng viên; kiểm tra ràng buộc và chấm điểm được thực hiện độc lập phía ngoài,
+theo cách tiếp cận generator--verifier có liên hệ với LLM-Modulo
+\cite{LLMModulo}. Quan hệ này chỉ mô tả cấu trúc kiểm soát, không khẳng định
+repo đã có verifier ngữ nghĩa đầy đủ.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Provenance của benchmark mẫu ngày 30/11/2026}
+\begin{tabularx}{\textwidth}{L{3.1cm}L{3.4cm}Y}
+\toprule
+Đầu ra hoặc dữ liệu & Nguồn & Cách diễn giải\\ \midrule
+Requirements, scope, cạnh, store, rule & \shortstack[l]{\texttt{PREPARED\_}\\\texttt{FIXTURE}} & Generator tạo case; không phải đặc tả hay nhãn chuyên gia\\
+Nhóm Quantum, rationale, evidence IDs & \shortstack[l]{\texttt{LLM\_}\\\texttt{PROPOSAL}} & Raw response từ qwen3:4b qua Ollama; chưa được người review duyệt\\
+Coverage, hard-feasibility, vector và $J$ & \shortstack[l]{\texttt{DETERMINISTIC\_}\\\texttt{TRANSFORMATION}} & Kiểm và tính lại từ input typed; không dùng score tự khai của model\\
+Trọng số, prompt, recipe, split, stop cap & \shortstack[l]{\texttt{ARCHITECTURAL\_}\\\texttt{POLICY}} & Cấu hình đã đóng băng cho benchmark này\\
+Phê duyệt, sửa hoặc nhãn nghĩa độc lập & Không có & Human decision và semantic reference giữ NOT\_MEASURED\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mô hình chạy là qwen3:4b, digest
+\code{359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7},
+Q4\_K\_M; Ollama 0.40.18; Windows 11; Python 3.13.13; OR-Tools 9.15.6755;
+RTX 3060 Laptop GPU 6 GiB. Hash corpus lõi là
+\code{9b29f5d055ce668b2f20a54fd6aeac2afb092e1d32cbda10966d73b796847436}.
+Trọng số và objective là policy của repo, không phải hệ số đã hiệu chuẩn bằng
+đo kiến trúc thực tế.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Development pilot: số liệu theo sáu episode mỗi recipe}
+\begin{tabular}{lrrrrr}
+\toprule
+Recipe & Episode & Call & Candidate hợp lệ & Episode có nghiệm hợp lệ & Median / tokens\\ \midrule
+L1 & 6 & 6 & 3/6 & 3/6 & 20,48 s / 3.396\\
+L5 & 6 & 30 & 25/30 & 6/6 & 63,25 s / 11.380\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L5 chỉ tạo tám phân hoạch riêng trên sáu pool, không episode nào đạt ba cách
+chia riêng. Tỷ lệ proposal hợp lệ bị trùng gộp theo episode là
+$(25-8)/25=68\%$. Ba ca nhỏ có exact oracle; seed và CP-SAT đều tìm được
+phương án hợp lệ ở cả sáu ca. Pilot development chạy trước khi thêm bộ lấy mẫu
+nhiệt độ, nên nhiệt độ GPU của lượt này là NOT\_MEASURED.
+
+Ở test, \code{QBM-F1-N06} có sáu component. Oracle độc lập liệt kê 203 phân
+hoạch, trong đó 151 thỏa hard rules; nghiệm tối ưu có $J^*=8$ và vector
+$(0,0,0,2,2)$. \code{QBM-F5-N50} có 50 component; CP-SAT báo OPTIMAL cho
+primary weighted objective với $J=23$ ở cả giới hạn 1, 5 và 15 giây. Đây là
+certificate của mô hình đã mã hóa, không phải exhaustive oracle 50 component.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Test mẫu: best candidate và khoảng cách tới mốc toán đã nêu}
+\begin{tabular}{llrrl}
+\toprule
+Case & Phương pháp & $J$ & Gap & Vector $(S,D,A,C,M)$\\ \midrule
+N06 & L1 & 14 & 6 & $(1,0,3,2,2)$\\
+N06 & L5 & 13 & 5 & $(3,0,0,1,1)$\\
+N06 & Seed / CP-SAT 1/5/15 s & 8 & 0 & $(0,0,0,2,2)$\\
+N50 & L1 & 59 & 36 & $(5,2,0,10,6)$\\
+N50 & Seed / CP-SAT 1/5/15 s & 23 & 0 & $(1,2,0,2,2)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Với N06, một trong bốn proposal L5 bị independent checker loại do vi phạm
+KEEP\_APART giữa C01 và C04; ba proposal còn lại là ba phân hoạch riêng.
+Trong ba cost vector Pareto toàn cục của oracle, L5 chạm một vector và L1
+không chạm vector nào. Với N50, gap 36 của L1 tính tới nghiệm CP-SAT đã có
+certificate trong objective primary. Các so sánh này đánh giá điểm trên fixture
+và policy đã khai báo, không chứng minh chất lượng kiến trúc ngoài đời.
+
+Tổng lượng inference là 44 API request: 42 generation prompts và hai warm-up.
+Runner lấy mẫu nhiệt độ mỗi năm giây và dừng xếp lịch khi đạt stop cap 82$^\circ$C.
+Trong test run, GPU tăng từ 55$^\circ$C tới cap; 23 mẫu trong 107 giây không có
+lỗi cảm biến. Request HTTP đang chạy được phép trả về, sau đó không gửi stage
+hoặc task mới; L5 của N50 bị hủy trước prompt, vì vậy không có output hay lỗi
+nội dung cho episode này. VRAM quan sát khoảng 4,2 GiB; khi GPU nhàn, spot check
+là 51$^\circ$C. Ngưỡng 82$^\circ$C là stop policy cho lần chạy, không phải
+khuyến nghị của nhà sản xuất. Không có thêm inference sau khi chạm ngưỡng.
+
+Tất cả evidence IDs trong test trỏ tới ID có trong catalog: 2/2 candidate L1
+và 4/4 payload L5. Đây là kiểm tra tồn tại tham chiếu, không phải xác nhận nội
+dung được nguồn hỗ trợ. Kiểm tra thủ công sau run phát hiện rationale L1 N50
+nói NFR-01 áp dụng cho mọi component, trong khi scope input chỉ có 34/50.
+Không có human approval/correction hoặc semantic labels độc lập, do đó mọi
+proposal vẫn REVIEW\_REQUIRED; không tính precision/recall hay semantic
+accuracy. Độ nhạy, performance profiles và kiểm định paired nhiều case cũng
+chưa được chạy; các nguồn phương pháp này không tự xác nhận một metric trên
+mẫu nhỏ \cite{DolanMoreProfiles,Demsar2006}. Kết quả theo từng bước, cùng raw
+run IDs local không đưa vào Git, nằm trong tài liệu benchmark.
+
+Thí nghiệm cho thấy LLM thật sự sinh cấu trúc Quantum trực tiếp, nhưng các
+proposal chưa phải kiến trúc được chấp nhận. Trong mẫu test, hai recipe LLM
+đều thua mốc toán theo $J$; L5 cho thêm lựa chọn riêng ở ca nhỏ nhưng sinh
+nhiều bản trùng. Nhiệt độ giới hạn lượt chạy trước khi hoàn thành tập test.
+Vì vậy chỉ được kết luận pipeline chạy được và tạo trade-off có thể kiểm tra
+trên các fixture này; chưa đủ bằng chứng để kết luận generalization, lợi ích
+của human review, hay ưu thế thống kê của một phương pháp. Performance profiles
+được đề xuất trong benchmark plan nhưng không tính trên mẫu này
+\cite{DolanMoreProfiles}; kiểm định suy luận cũng không phù hợp với hai
+case test và một lượt mỗi case \cite{Demsar2006}.
 
 \section{Thảo luận và giới hạn nghiên cứu}
 \subsection{Những điều đã được chứng minh trong mô hình}

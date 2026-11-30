@@ -14,7 +14,7 @@ Giao diện mặc định là Quantum Studio. Xem [pipeline và kịch bản Tic
 
 [LLM phân chia Quantum trực tiếp](demo/STUDIO_LLM_QUANTUM_PARTITION.md) nhận sơ đồ component, gọi Ollama trả các group, kiểm ràng buộc và vẽ theo đúng group. Tách rõ với extraction yêu cầu và phương án do bộ giải tạo; có raw run thật, lỗi trùng và giới hạn chưa đủ ba cách chia riêng.
 
-[Kế hoạch benchmark LLM và toán](research/LLM_VS_MATH_BENCHMARK_PLAN.md) ghi protocol và giới hạn; [báo cáo benchmark mẫu](research/LLM_VS_MATH_BENCHMARK_RESULTS.md) có kết quả development và hai test case, số prompt thực, so sánh objective, raw-run IDs và telemetry GPU. Người dùng giới hạn lượt chạy khoảng 50 prompt; GPU chạm ngưỡng dừng 82°C nên một tác vụ LLM test bị hủy và không chạy toàn bộ 24 test/validation. Không có nhãn ngữ nghĩa độc lập, vì vậy không báo accuracy.
+[Kế hoạch benchmark LLM và toán](research/LLM_VS_MATH_BENCHMARK_PLAN.md) ghi protocol và giới hạn; [báo cáo benchmark mẫu](research/LLM_VS_MATH_BENCHMARK_RESULTS.md) có kết quả development và hai test case, số prompt thực, so sánh objective, raw-run IDs và telemetry GPU. Người dùng giới hạn lượt chạy khoảng 50 prompt; GPU chạm ngưỡng dừng 82°C nên một tác vụ LLM test bị hủy và không chạy toàn bộ 24 test/validation. Không có nhãn ngữ nghĩa độc lập, vì vậy không báo accuracy. Bản LaTeX tiếng Việt đã bổ sung tóm tắt benchmark, provenance từng kết quả và giới hạn mẫu; xem [hướng dẫn build và kiểm PDF](report/README.md).
 
 Rà soát hiện tại của Studio, các phép đối chứng và hướng nghiên cứu nằm trong [gap analysis ngày 26/11/2026](research/STUDIO_GAP_ANALYSIS_2026-11-26.md).
 

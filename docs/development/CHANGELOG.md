@@ -1,5 +1,13 @@
 # Changelog
 
+## Bổ sung benchmark N08 và đồng bộ ba báo cáo — 2026-11-30
+
+- Benchmark đã chạy thêm `QBM-F2-N08` sau khi GPU hạ nhiệt: 8 component, qwen3:4b sinh 1 proposal L1 và 5 proposal L5; tất cả candidate khả thi, nhưng L5 chỉ có 2 phân hoạch riêng. Exact oracle duyệt 4.140 phân hoạch, 151 khả thi, optimum `J*=11`; L1/L5 best `J=14`, gap 3. Telemetry run riêng tối đa 74°C.
+- Đối soát lại cả ba `run-manifest.json`, warm-up response và episode summaries phát hiện các ghi chú trước đó bỏ sót một warm-up. Tổng chính xác là **48 prompt sinh kết quả + 3 warm-up = 51 API request**, không phải 44; số generation prompts vẫn dưới giới hạn khoảng 50. N50 L5 bị dừng trước prompt ở cap 82°C trong run test trước. Không có inference mới sau N08.
+- Cập nhật benchmark results/plan, báo cáo hoàn thành dự án P2, start guide và ba bản LaTeX tiếng Việt/tiếng Anh. Provenance tách `PREPARED_FIXTURE`, `LLM_PROPOSAL`, `DETERMINISTIC_TRANSFORMATION`, `ARCHITECTURAL_POLICY`; không có human decision hoặc nhãn tham chiếu ngữ nghĩa, không báo accuracy. P2 Tutor vẫn chưa có source-only lock/reviewer decisions.
+- Mốc nguồn báo cáo `ce39c53ec888b9a6db0ca2c17a322c0ec5e23aa7` đã push; [CI 46455569888](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46455569888) success, 394 tests và compile qua. Ba PDF build thành công: 29 trang/34 nguồn, 39 trang/41 nguồn và 36 trang/41 nguồn; hash và QA ở README từng báo cáo. PDF, run artifacts, log và render không stage.
+- Main `b087b19cf82ddb8cd0699c453859c3d2102a57af` và P0 tag `02531985dd915318fc7a30f800c6b17bf9e6f95f` không đổi.
+
 ## Công bố kết quả benchmark và cập nhật báo cáo — 2026-11-30
 
 - Commit `0ff6c4f8dc153ccc06cf5037ad92bfdb8c693f07` cập nhật báo cáo LaTeX tiếng Việt, bib, hướng dẫn build/QA và trang bắt đầu; [CI 46444735201](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46444735201) success trên đúng SHA.

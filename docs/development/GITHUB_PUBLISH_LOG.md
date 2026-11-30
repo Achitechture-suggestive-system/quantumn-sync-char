@@ -1,5 +1,12 @@
 # Nhật ký publish GitHub
 
+## Bổ sung benchmark N08 và cập nhật ba bản báo cáo — 2026-11-30
+
+- Tài liệu benchmark và ba báo cáo đã được push trên `feat/quantum-tradeoff-workbench` ở commit `ce39c53ec888b9a6db0ca2c17a322c0ec5e23aa7`; `git ls-remote` xác nhận remote branch cùng SHA. [CI 46455569888](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46455569888) success: **394 tests passed**, compile `app.py research_app.py eqcr tests` qua.
+- Đối soát raw manifests sửa lại tổng inference ghi trong entry publish trước: **48 generation prompts + 3 warm-ups = 51 API requests**. F2-N08 là lượt bổ sung sau pilot, tối đa 74°C; L1/L5 best `J=14`, exact optimum `J=11`, 151/4.140 partitions feasible, L5 duplicate rate 60%. Không chạy inference thêm sau lượt đó.
+- Ba báo cáo đã XeLaTeX/Biber build, kiểm citation và trích text, render toàn bộ **29 + 39 + 36 trang** và xem chi tiết trang benchmark. Citation counts lần lượt 34/34, 41/41 và 41/41; log không có undefined references, overfull boxes, missing glyph hoặc font warnings. Hash PDF cuối và giới hạn kết quả được ghi trong từng README. PDF/log/render và raw `runs/` không đưa vào Git.
+- Chỉ stage 12 file tài liệu; `git diff --cached --check` và quét mẫu credential sạch. Không thay đổi code, prompt, fixture hay P0 baseline. Remote `main` `b087b19cf82ddb8cd0699c453859c3d2102a57af` và tag P0 `02531985dd915318fc7a30f800c6b17bf9e6f95f` được xác minh giữ nguyên; không force-push.
+
 ## Báo cáo benchmark mẫu — 2026-11-30
 
 - Tài liệu LaTeX/README commit `0ff6c4f8dc153ccc06cf5037ad92bfdb8c693f07` đã push vào `feat/quantum-tradeoff-workbench`; remote ref khớp SHA. [CI 46444735201](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46444735201) completed success; regression/P1 tests và compile đều qua.

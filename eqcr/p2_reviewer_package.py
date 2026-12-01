@@ -269,7 +269,10 @@ def validate_source_only_reviewer_package(raw: dict[str, Any], package_root: Pat
     if source_data != expected_payload:
         raise SourceOnlyPackageError("Source data file differs from the exact Tutor source IDs, text, or spans.")
     expected_material = render_source_material(expected_payload).encode("utf-8")
-    if (package_root / SOURCE_MATERIAL_FILE).read_bytes() != expected_material:
+    # Git may check out Markdown with CRLF on Windows. Compare decoded text so
+    # platform newline conversion does not invalidate an otherwise identical,
+    # hash-pinned source-only package.
+    if (package_root / SOURCE_MATERIAL_FILE).read_text(encoding="utf-8") != expected_material.decode("utf-8"):
         raise SourceOnlyPackageError("Readable source material differs from the canonical source data.")
 
     files = manifest.get("files")
@@ -282,7 +285,7 @@ def validate_source_only_reviewer_package(raw: dict[str, Any], package_root: Pat
         rel = entry["path"]
         if rel not in expected_files:
             raise SourceOnlyPackageError("Manifest references an unexpected package path.")
-        content = (package_root / rel).read_bytes()
+        content = (package_root / rel).read_bytes().replace(b"\r\n", b"\n")
         digest = _sha256_bytes(content)
         if entry["sha256"] != digest:
             raise SourceOnlyPackageError(f"Source-only file hash mismatch: {rel}.")
@@ -310,7 +313,9 @@ def validate_source_only_reviewer_package(raw: dict[str, Any], package_root: Pat
     if manifest.get("source_data_sha256") != file_hashes[SOURCE_DATA_FILE] or source_entries != expected_entries:
         raise SourceOnlyPackageError("Manifest source IDs, spans, or source-text hashes do not match the package.")
 
-    manifest_sha256 = _sha256_bytes(manifest_path.read_bytes())
+    # Normalize checkout newlines before checking the pinned manifest digest as
+    # Git's Windows checkout may convert this JSON file to CRLF as well.
+    manifest_sha256 = _sha256_bytes(manifest_path.read_bytes().replace(b"\r\n", b"\n"))
     if manifest_sha256 != EXPECTED_SOURCE_PACKAGE_MANIFEST_SHA256:
         raise SourceOnlyPackageError("Reviewer package manifest differs from the committed, versioned source package.")
     if template.get("source_package_manifest_sha256") != manifest_sha256:

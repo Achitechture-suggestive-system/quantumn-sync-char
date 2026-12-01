@@ -11,6 +11,9 @@ import streamlit as st
 from pydantic import ValidationError
 
 from eqcr.quantum_example import ticket_example
+from eqcr.dacn_bridge import optimizer_summary, write_receipt
+from eqcr.dacn_flow_ui import show_dacn_flow
+from eqcr.dacn_handoff_ui import auto_load_from_query, show_dacn_handoff_ui
 from eqcr.quantum_tradeoff import (
     Architecture, Candidate, Preferences, Ranking, analyze, characteristic_index,
     component_profiles, dominance_vector, explain_candidate, group_index, hard_constraints, ranking_key,
@@ -750,6 +753,19 @@ def show_comparison(architecture: Architecture, details_panel, evidence_panel,
                                 "input_edited": architecture != replay_architecture(case, mode)}
         if mode == "saved_model":
             comparison["replay"]["response_sha256"] = case["saved_model"]["response_sha256"]
+    if handoff := st.session_state.get("studio_dacn_handoff"):
+        comparison["dacn_handoff"] = {
+            "source": handoff["source"],
+            "package_sha256": handoff["package_sha256"],
+            "review": st.session_state.get("studio_dacn_review"),
+            "provenance": handoff.get("provenance", {}),
+            "open_gaps": handoff.get("open_gaps", []),
+        }
+        # Tell DACN that the optimizer ran on its package (only after the Quantum Human Review).
+        if st.session_state.get("studio_dacn_review") and not replay:
+            summary = optimizer_summary(comparison)
+            write_receipt((handoff.get("source") or {}).get("handoff_id"), "OPTIMIZED", package_sha256=handoff["package_sha256"],
+                          recommended_candidate=summary["recommended_candidate"], candidates=summary["candidates"], optimizer=summary)
     with details_panel.expander("Các phương án không trội trong tập đã tìm" if limited else "Danh sách phương án Pareto"):
         st.dataframe(
             [{"Phương án": option(item), "Điểm": item.score(preferences),
@@ -783,6 +799,13 @@ st.session_state.setdefault("studio_conservative", False)
 st.session_state.setdefault("studio_quantum_source", "SOLVER")
 if type(st.session_state.architecture) is not Architecture:
     st.session_state.architecture = Architecture.model_validate(st.session_state.architecture.model_dump(mode="json"))
+architecture = st.session_state.architecture
+auto_load_from_query()
+if st.session_state.get("studio_dacn_handoff"):
+    # A DACN package gets the compact round flow only; the research Studio stays for the sample.
+    show_dacn_flow(commit_revision)
+    st.stop()
+show_dacn_handoff_ui()
 architecture = st.session_state.architecture
 replay = st.session_state.get("studio_replay")
 if next_source := st.session_state.pop("studio_quantum_next_source", None):

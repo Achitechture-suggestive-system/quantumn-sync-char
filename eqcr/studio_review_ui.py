@@ -204,6 +204,8 @@ def restore_session() -> None:
         st.session_state.studio_quantum_run = saved_view.get("quantum_run")
         st.session_state.studio_quantum_reviews = saved_view.get("quantum_reviews", {})
         st.session_state.studio_quantum_source = saved_view.get("quantum_source", "SOLVER")
+        st.session_state.studio_dacn_handoff = saved_view.get("dacn_handoff")
+        st.session_state.studio_dacn_review = saved_view.get("dacn_handoff_review")
         st.session_state.studio_quantum_error = ""
         st.session_state.studio_analyzed = True
         st.session_state.editor_version += 1

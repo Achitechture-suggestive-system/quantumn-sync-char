@@ -165,7 +165,8 @@ class Architecture(InputModel):
     interactions: list[Interaction] = Field(default_factory=list, max_length=2450)
     stores: list[DataStore] = Field(default_factory=list, max_length=100)
     keep_apart: list[SeparatePair] = Field(default_factory=list, max_length=1225)
-    requirements: list[Requirement] = Field(default_factory=list, max_length=40)
+    # DACN packages carry every source requirement (mama-crm: 51); 40 refused real handoffs.
+    requirements: list[Requirement] = Field(default_factory=list, max_length=200)
     quality_scenarios: list[ReviewedScenario] = Field(default_factory=list, max_length=20)
     interaction_contracts: list[ReviewedContract] = Field(default_factory=list, max_length=2450)
     ownership_decisions: list[OwnershipDecision] = Field(default_factory=list, max_length=100)

@@ -157,3 +157,17 @@ def test_round_flow_suggests_reviews_optimizes_and_loops_with_feedback(studio):
     receipt = read_receipt(HANDOFF_ID)
     assert [e["stage"] for e in receipt["events"]][-3:] == ["ROUND_STARTED", "REVIEWED", "OPTIMIZED"]
     assert receipt["round"] == 2 and receipt["optimizer"]["round"] == 2
+
+
+def test_output_budget_grows_with_rows_and_is_capped():
+    from eqcr.dacn_llm_assist import output_budget
+    assert output_budget(5, 3, 2) == 1800
+    assert output_budget(18, 10, 9) > 2400
+    assert output_budget(200, 200, 50) == 8192
+
+
+def test_architecture_accepts_more_than_forty_requirements():
+    from eqcr.quantum_tradeoff import Architecture
+    model = Architecture.model_validate({"components": [{"id": "C1", "name": "A"}],
+                                         "requirements": [{"id": f"R{i}", "text": "x", "component_ids": ["C1"]} for i in range(51)]})
+    assert len(model.requirements) == 51

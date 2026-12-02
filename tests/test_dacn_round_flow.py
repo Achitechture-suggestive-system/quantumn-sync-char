@@ -105,6 +105,15 @@ def studio(tmp_path, monkeypatch):
             return {"model": "qwen3:4b", "done": True, "done_reason": "stop", "eval_count": 50, "message": {"content": json.dumps(
                 {"candidates": [{"title": "Tách tra cứu", "groups": groups, "rationale": "C3 chỉ đọc dữ liệu (R4).",
                                  "tradeoff": "Thêm một lời gọi qua ranh giới.", "evidence_ids": ["R4"]}]}, ensure_ascii=False)}}
+        if "proposals" in payload["format"]["properties"]:
+            return {"model": "qwen3:4b", "done": True, "done_reason": "stop", "eval_count": 80, "message": {"content": json.dumps(
+                {"proposals": [
+                    {"quantum_count": 3, "rationale": "Hai bộ đặc tính khác nhau.", "criteria": [
+                        {"rule_id": "S69-DEFINITION", "assessment": "E1 là SYNC.", "evidence_ids": ["E1"]},
+                        {"rule_id": "S69-DIFFERING", "assessment": "C1 có Performance.", "evidence_ids": ["C1", "X9"]}]},
+                    {"quantum_count": 1, "rationale": "Một bộ đặc tính là đủ.", "criteria": [
+                        {"rule_id": "S69-SCOPE", "assessment": "Monolith đơn giản.", "evidence_ids": ["C1"]},
+                        {"rule_id": "S19-KEEP-SIMPLE", "assessment": "Giữ đơn giản.", "evidence_ids": []}]}]}, ensure_ascii=False)}}
         calls.append(payload)
         return answer()
     monkeypatch.setattr(ollama, "_request", fake_request)
@@ -151,16 +160,46 @@ def test_round_flow_suggests_reviews_optimizes_and_loops_with_feedback(studio):
     receipt = read_receipt(HANDOFF_ID)
     assert receipt["optimizer"]["backend"] == "HYBRID(EXHAUSTIVE+LLM)" and receipt["optimizer"]["llm_valid"] == 1
 
+    next(b for b in app.button if b.label == "LLM đề xuất số quantum (Ollama)").click().run()
+    assert not app.exception
+    count = read_receipt(HANDOFF_ID)["optimizer"]["quantum_count"]
+    assert [row["llm_count"] for row in count["proposals"]] == [3, 1]
+    assert count["proposals"][0]["guarded_count"] <= 3 and count["proposals"][0]["criteria"][1]["evidence_ids"] == ["C1"]
+    assert 1 <= len(count["options"]) <= 3 and count["options"][0]["option"] == "A" and "selection" not in count
+    # The reviewer picks the last option, moves one component, and must run the guard again before confirming.
+    last = count["options"][-1]
+    widget(app.radio, "dacn_count_pick_").set_value(last["option"]).run()
+    confirm = next(b for b in app.button if b.label == "Xác nhận phương án")
+    assert confirm.disabled                                         # nothing verified yet
+    first = architecture.components[0].id
+    move = widget(app.selectbox, "dacn_count_move_", f"_{last['option']}_{first}")
+    move.set_value(len(architecture.components)).run()              # C1 into the last quantum slot
+    next(b for b in app.button if b.label == "Kiểm tra lại (guard)").click().run()
+    assert not app.exception
+    guard = app.session_state["studio_quantum_guard"]
+    assert guard["base_option"] == last["option"] and guard["status"] in {"PASSED", "PASSED_WITH_WARNINGS"}
+    widget(app.text_input, "dacn_count_actor_").input("Sang")
+    widget(app.text_area, "dacn_count_why_").input("Chọn theo trade-off, sửa vị trí C1.")
+    next(b for b in app.button if b.label == "Xác nhận phương án").click().run()
+    assert not app.exception
+    selection = read_receipt(HANDOFF_ID)["optimizer"]["quantum_count"]["selection"]
+    assert selection["state"] == "CONFIRMED" and selection["option"] == last["option"] and selection["actor"] == "Sang"
+    assert selection["groups"] == guard["groups"] and selection["modified"] == guard["modified"]
+
     app.text_area(key="dacn_feedback_1").input("REL2 nên ASYNC; tách Kiểm soát truy cập.")
     next(b for b in app.button if b.label.startswith("↻ Vòng 2")).click().run()
     assert not app.exception
     assert app.session_state["studio_dacn_round"] == 2
     assert len(calls) == 2 and "REL2 nên ASYNC" in calls[1]["messages"][1]["content"]
     assert any("Rà soát (vòng 2)" in item.value for item in app.markdown)
+    widget(app.radio, "mode_7749207d56_r2_", "_0").set_value("ASYNC")   # the reviewer modifies the architecture
     review_round(app, 2)
     receipt = read_receipt(HANDOFF_ID)
     assert [e["stage"] for e in receipt["events"]][-3:] == ["ROUND_STARTED", "REVIEWED", "OPTIMIZED"]
     assert receipt["round"] == 2 and receipt["optimizer"]["round"] == 2
+    # Coming back after round 2 changed the architecture: the confirmed choice is re-verified and marked stale.
+    stale = receipt["optimizer"]["quantum_count"]["selection"]
+    assert stale["state"] == "STALE" and stale["recheck_status"] in {"PASSED", "PASSED_WITH_WARNINGS", "BLOCKED"}
 
 
 def test_output_budget_grows_with_rows_and_is_capped():

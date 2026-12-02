@@ -9,6 +9,7 @@ the round's result as context for the next suggestions.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 
 import streamlit as st
 
@@ -22,6 +23,8 @@ from .studio_evidence import evidence_blockers
 from .studio_hybrid import combine, options, rows, tied_with_leader
 from .studio_quality import ISO_EDITION, QualityCharacteristic
 from .studio_quantum_llm import propose_quanta
+from .quantum_count import (CountError, build_context, canonical, confirm_selection, decide_count, is_current,
+                            recheck_selection, three_options, verify_partition)
 
 MAX_ROUNDS = 5
 MAX_FEEDBACK_CHARS = 1500
@@ -264,12 +267,15 @@ def _candidates(architecture: Architecture, handoff: dict, round_no: int, names:
                f"LLM: {llm['llm_valid']}/{llm['llm_proposed']} cách nhóm hợp lệ, {len(llm['agreements'])} trùng bộ giải, {len(llm['llm_only'])} chỉ LLM tìm thấy. "
                "Điểm là chi phí thiết kế, chưa phải số đo vận hành.")
 
+    count = _quantum_count(architecture, preferences, ranking, names, round_no, len(leader.groups))
+
     comparison = {"status": "PROPOSED_NOT_VERIFIED", "comparison": [{"id": item.id, "groups": [list(g) for g in item.groups]} for item in result.analysis.ranked],
                   "feasible_found": len(result.analysis.feasible), "pareto": len(result.analysis.frontier),
                   "recommended_candidate": leader.id, "search": result.analysis.search}
     summary = {**optimizer_summary(comparison), "round": round_no, "leader_origin": origin, "llm_valid": llm["llm_valid"],
                "llm_agrees_with_leader": llm["llm_agrees_with_leader"], "cross_quantum_sync": crossing,
-               "tied_with_leader": tied, "options": options(result, preferences, names, ranking=ranking)}
+               "tied_with_leader": tied, "options": options(result, preferences, names, ranking=ranking),
+               **({"quantum_count": count} if count else {})}
     write_receipt(handoff_id_of(handoff), "OPTIMIZED", package_sha256=handoff["package_sha256"], round=round_no,
                   recommended_candidate=leader.id, candidates=summary["candidates"], optimizer=summary)
 
@@ -292,3 +298,137 @@ def _candidates(architecture: Architecture, handoff: dict, round_no: int, names:
             _start_next_round(architecture, handoff, round_no, entry, feedback)
     if round_no >= MAX_ROUNDS:
         st.caption(f"Đã đạt {MAX_ROUNDS} vòng; kết quả vòng này là bản cuối.")
+
+
+def _quantum_count(architecture: Architecture, preferences: Preferences, ranking: str, names: dict, round_no: int,
+                   leader_count: int) -> dict | None:
+    """Step 6a: LLM proposes 2–4 quantum counts (Chapter 4 rules) → guard → code keeps 3 options → the reviewer
+    picks one, may move components between quanta, and must re-run the guard on the edit before confirming.
+    A confirmation from an earlier architecture (previous round) is re-verified and marked stale."""
+    session = st.session_state
+    st.html('<span id="dacn-quantum-count" class="qs-anchor"></span>')
+    st.markdown(f"#### Bước 6a · Số quantum theo Chương 4 · vòng {round_no}")
+    record = session.get("studio_quantum_count")
+    if record and not is_current(architecture, record):
+        record = session.studio_quantum_count = None
+    selection = session.get("studio_quantum_selection")
+    cols = st.columns([3, 2], vertical_alignment="center")
+    cols[0].caption("Quantum = artifact triển khai độc lập, gắn kết chức năng cao, ghép nối động đồng bộ; là phạm vi của một bộ đặc tính (slide 69). "
+                    "LLM đề xuất vài số quantum có căn cứ slide → guard kiểm từng số → code giữ 3 phương án → bạn chọn 1, sửa nếu cần, guard kiểm lại.")
+    if cols[1].button("LLM đề xuất số quantum (Ollama)" if not record else "LLM đề xuất lại", key=f"dacn_count_r{round_no}"):
+        with st.spinner("Ollama đang xét số quantum theo Chương 4…", show_time=True):
+            try:
+                session.studio_quantum_count = decide_count(architecture, session.get("studio_quantum_model", "qwen3:4b"))
+                session.studio_quantum_count_error = None
+            except (CountError, ollama.OllamaError) as exc:
+                session.studio_quantum_count_error = str(exc)
+        st.rerun()
+    if error := session.get("studio_quantum_count_error"):
+        st.warning(f"LLM chưa đề xuất được: {error}")
+    with st.expander("Context đưa cho LLM"):
+        context = build_context(architecture)
+        st.caption(f"{len(json.dumps(context, ensure_ascii=False))} ký tự · {len(context['slide_rules'])} quy tắc slide · "
+                   f"{len(context['components'])} component · {len(context['dependencies'])} dependency · {len(context['data_stores'])} kho · "
+                   f"{len(context['requirements'])} requirement · tín hiệu do code tính")
+        st.json(context, expanded=False)
+
+    options = three_options(architecture, record, preferences, names, ranking, leader_count) if record else []
+    recheck = recheck_selection(architecture, selection, preferences, options)
+    if recheck and recheck["status"] == "STALE":
+        guard = recheck["guard"]
+        st.warning(f"Lựa chọn đã xác nhận ({selection['option'] or 'sửa tay'}, k={selection['k']}) được ghi trên kiến trúc cũ. "
+                   f"Guard kiểm lại trên kiến trúc hiện tại: **{guard['status']}**. Xác nhận lại bên dưới.")
+        for line in [*guard["blocking"], *guard["warnings"]]:
+            st.caption(f"• {line}")
+    if not record:
+        return _count_summary(None, [], selection, recheck)
+
+    facts = record["signals"]
+    st.info(f"Cụm SYNC: {facts['max_quanta_without_cutting_sync']} · nếu UNKNOWN là SYNC: {facts['max_quanta_if_unknown_edges_are_sync']} · "
+            f"{facts['distinct_component_characteristic_sets']} bộ đặc tính · {facts['data_store_count']} kho dữ liệu · "
+            f"{record['model']} · {record['elapsed_seconds']} s")
+    st.dataframe([{"LLM k": row["llm_count"], "Guard k": row["guarded_count"], "Guard": row["guard_reason"],
+                   "Lý do (LLM)": row["rationale"], "Cảnh báo": " ".join(row["checks"]) or "–",
+                   "Quy tắc": ", ".join(item["rule_id"] for item in row["criteria"])} for row in record["proposals"]],
+                 hide_index=True, width="stretch")
+    if not options:
+        st.error("Không số quantum nào có phương án thỏa ràng buộc cứng.")
+        return _count_summary(record, [], selection, recheck)
+    st.markdown("**Ba phương án (code chọn)**")
+    st.dataframe([{"": row["option"], "k": row["k"], "Nhóm Quantum": " | ".join(", ".join(g) for g in row["group_names"]),
+                   "Điểm": row["score"], **{label: row["vector"][key] for key, label in zip(AXES_KEYS, AXES_SHORT)},
+                   "Nguồn": "; ".join(row["sources"]), "Trade-off": row["tradeoff"]} for row in options], hide_index=True, width="stretch")
+
+    key = f"{record['id']}_r{round_no}"
+    picked = st.radio("Bạn chọn phương án", [row["option"] for row in options], horizontal=True, key=f"dacn_count_pick_{key}",
+                      format_func=lambda label: next(f"{label} · k={r['k']} · điểm {r['score']}" for r in options if r["option"] == label))
+    base = next(row for row in options if row["option"] == picked)
+    where = {component: index for index, group in enumerate(base["groups"], 1) for component in group}
+    size = len(architecture.components)
+    st.caption("Sửa nếu cần: chuyển component sang quantum khác (Q1…). Mọi thay đổi phải qua guard lại trước khi xác nhận.")
+    edit_cols = st.columns(min(4, size))
+    assignment = {}
+    for index, component in enumerate(architecture.components):
+        assignment[component.id] = edit_cols[index % len(edit_cols)].selectbox(
+            f"{component.id} · {component.name}", list(range(1, size + 1)), index=where[component.id] - 1,
+            format_func=lambda q: f"Q{q}", key=f"dacn_count_move_{key}_{picked}_{component.id}")
+    grouped: dict[int, list[str]] = {}
+    for component, quantum in assignment.items():
+        grouped.setdefault(quantum, []).append(component)
+    groups = canonical(grouped.values())
+
+    guard = session.get("studio_quantum_guard")
+    if st.button("Kiểm tra lại (guard)", key=f"dacn_count_guard_{key}"):
+        guard = session.studio_quantum_guard = verify_partition(architecture, groups, preferences, options, picked)
+    fresh = bool(guard and guard.get("groups") == groups and guard.get("input_digest") == record["input_digest"]
+                 and guard.get("base_option") == picked)
+    if guard and fresh:
+        tone = {"PASSED": st.success, "PASSED_WITH_WARNINGS": st.warning, "BLOCKED": st.error}[guard["status"]]
+        tone(f"Guard: **{guard['status']}** · k={guard['k']} · điểm {guard.get('score', '–')}"
+             + (f" · đã sửa so với {picked}: {', '.join(guard['delta_vs_base']) or 'cùng chi phí'}" if guard.get("modified") else ""))
+        for line in [*guard["blocking"], *guard["warnings"]]:
+            st.caption(f"• {line}")
+    else:
+        st.caption("Chưa kiểm tra cách chia hiện tại; bấm **Kiểm tra lại (guard)**.")
+    with st.form(f"dacn_count_confirm_{key}"):
+        actor = st.text_input("Người chọn", key=f"dacn_count_actor_{key}", max_chars=100)
+        why = st.text_area("Lý do chọn", key=f"dacn_count_why_{key}", max_chars=1000, height=70)
+        confirm = st.form_submit_button("Xác nhận phương án", type="primary", disabled=not (fresh and guard["status"] != "BLOCKED"))
+    if confirm:
+        try:
+            session.studio_quantum_selection = confirm_selection(architecture, guard, groups, actor=actor, rationale=why)
+            st.rerun()
+        except ValueError as exc:
+            st.error(str(exc))
+    if selection and (recheck or {}).get("status") == "CURRENT":
+        st.success(f"Đã xác nhận: {selection['option'] or 'sửa tay'}{' (đã sửa)' if selection['modified'] else ''} · k={selection['k']} · "
+                   f"điểm {selection['score']} · guard {selection['guard_status']} · {selection['actor']}")
+    return _count_summary(record, options, selection, recheck)
+
+
+AXES_KEYS = ("sync_cross", "data_split", "async_shared", "characteristic_spread", "characteristic_mix")
+AXES_SHORT = ("SYNC qua", "Tách DL", "ASYNC chung", "Rải", "Trộn")
+
+
+def _count_summary(record: dict | None, options: list[dict], selection: dict | None, recheck: dict | None) -> dict | None:
+    """What the receipt carries back to DACN for step 6a."""
+    if not record and not selection:
+        return None
+    out: dict = {"provenance": "LLM_PROPOSAL+GUARD+HUMAN_DECISION"}
+    if record:
+        out.update(model=record["model"], prompt_version=record["prompt_version"], prompt_chars=record.get("prompt_chars"),
+                   signals={key: record["signals"][key] for key in ("max_quanta_without_cutting_sync", "max_quanta_if_unknown_edges_are_sync",
+                                                                    "distinct_component_characteristic_sets", "data_store_count", "min_quanta")},
+                   proposals=[{"llm_count": row["llm_count"], "guarded_count": row["guarded_count"], "guard_reason": row["guard_reason"][:400],
+                               "rationale": row["rationale"][:400], "checks": [item[:400] for item in row["checks"]][:6],
+                               "criteria": row["criteria"][:5]} for row in record["proposals"]],
+                   options=[{key: row[key] for key in ("option", "k", "id", "groups", "group_names", "score", "vector", "sources", "tradeoff", "llm_rationale")}
+                            for row in options])
+    if selection:
+        stale = (recheck or {}).get("status") == "STALE"
+        out["selection"] = {**{key: selection[key] for key in ("option", "modified", "groups", "k", "score", "vector", "guard_status",
+                                                                "guard_warnings", "actor", "rationale", "recorded_at")},
+                            "state": "STALE" if stale else "CONFIRMED",
+                            **({"recheck_status": recheck["guard"]["status"],
+                                "recheck_findings": [*recheck["guard"]["blocking"], *recheck["guard"]["warnings"]][:8]} if stale else {})}
+    return out

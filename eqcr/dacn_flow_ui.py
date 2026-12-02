@@ -19,7 +19,7 @@ from .dacn_handoff_ui import handoff_id_of, reset_to_example, show_package_picke
 from .dacn_llm_assist import AssistError, edge_key, suggest
 from .quantum_tradeoff import Architecture, Preferences, analyze, hard_constraints
 from .studio_evidence import evidence_blockers
-from .studio_hybrid import combine, rows
+from .studio_hybrid import combine, options, rows, tied_with_leader
 from .studio_quality import ISO_EDITION, QualityCharacteristic
 from .studio_quantum_llm import propose_quanta
 
@@ -114,6 +114,7 @@ def _review_round(architecture: Architecture, handoff: dict, round_no: int, name
         st.markdown(f"**4 · Đặc tính chất lượng · {ISO_EDITION}**")
         quality = {}
         iso_options = [NOT_SET, *[item.value for item in QualityCharacteristic]]
+        nfr_ids = {item.id for item in architecture.requirements if item.kind == "NFR"}
         for record in handoff["quality_proposals"]:
             qid = str(record.get("id"))
             hint = hints["quality"].get(qid)
@@ -124,7 +125,13 @@ def _review_round(architecture: Architecture, handoff: dict, round_no: int, name
             comps = cols[1].multiselect("Component", list(names), key=f"qc_{form_key}_{qid}",
                                         default=(hint["component_ids"] if hint and hint["component_ids"] else [c for c in record.get("componentIds", []) if c in names]),
                                         format_func=lambda c: names[c])
-            apply = cols[2].checkbox("Áp dụng", key=f"qa_{form_key}_{qid}")
+            # A complete LLM suggestion (ISO characteristic + components + an NFR source) is pre-ticked so it reaches
+            # the optimizer; without quality allocations every grouping costs 0 and the solver can only tie-break.
+            # The reviewer can untick it; nothing is applied before the round is recorded.
+            complete = bool(hint and hint["iso"] in iso_options[1:] and hint["component_ids"]
+                            and any(str(s) in nfr_ids for s in record.get("sourceRequirementIds", [])))
+            apply = cols[2].checkbox("Áp dụng", key=f"qa_{form_key}_{qid}", value=complete,
+                                     help="LLM gợi ý đủ căn cứ nên được chọn sẵn; bỏ chọn để giữ UNRESOLVED." if complete else None)
             quality[qid] = (record, iso, comps, apply)
         rules = hard_constraints(architecture)
         st.markdown("**5 · Ràng buộc cứng**")
@@ -247,6 +254,10 @@ def _candidates(architecture: Architecture, handoff: dict, round_no: int, names:
     crossing = _cross_sync(architecture, leader.groups)
     st.success(f"Đề xuất vòng {round_no}: **{leader.id}** · " + " | ".join(", ".join(names[c] for c in g) for g in leader.groups)
                + f" · điểm {leader.score(preferences)} · nguồn {origin}" + (f" · SYNC qua ranh giới: {', '.join(crossing)}" if crossing else ""))
+    tied = tied_with_leader(result)
+    if tied > 1:
+        st.warning(f"{tied} phương án hòa chi phí với phương án dẫn đầu (vector {dict(zip(('SYNC', 'dữ liệu', 'ASYNC', 'rải', 'trộn'), leader.vector))}); "
+                   "bộ giải chỉ chọn theo số nhóm ít hơn. Hãy áp dụng đặc tính chất lượng hoặc chỉ định ASYNC ở bước 3–4 để toán phân biệt được.")
     st.dataframe(rows(result, preferences, names), hide_index=True, width="stretch")
     llm = result.summary
     st.caption(f"Tìm kiếm: {result.analysis.search['backend']} · {result.analysis.search.get('status')} · phạm vi {result.analysis.search['frontier_scope']} · "
@@ -257,7 +268,8 @@ def _candidates(architecture: Architecture, handoff: dict, round_no: int, names:
                   "feasible_found": len(result.analysis.feasible), "pareto": len(result.analysis.frontier),
                   "recommended_candidate": leader.id, "search": result.analysis.search}
     summary = {**optimizer_summary(comparison), "round": round_no, "leader_origin": origin, "llm_valid": llm["llm_valid"],
-               "llm_agrees_with_leader": llm["llm_agrees_with_leader"], "cross_quantum_sync": crossing}
+               "llm_agrees_with_leader": llm["llm_agrees_with_leader"], "cross_quantum_sync": crossing,
+               "tied_with_leader": tied, "options": options(result, preferences, names, ranking=ranking)}
     write_receipt(handoff_id_of(handoff), "OPTIMIZED", package_sha256=handoff["package_sha256"], round=round_no,
                   recommended_candidate=leader.id, candidates=summary["candidates"], optimizer=summary)
 

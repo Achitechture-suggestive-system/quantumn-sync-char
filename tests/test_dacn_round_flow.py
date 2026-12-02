@@ -139,6 +139,10 @@ def test_round_flow_suggests_reviews_optimizes_and_loops_with_feedback(studio):
     receipt = read_receipt(HANDOFF_ID)
     assert [e["stage"] for e in receipt["events"]] == ["IMPORTED", "REVIEWED", "OPTIMIZED"]
     assert receipt["optimizer"]["round"] == 1 and receipt["optimizer"]["backend"] == "EXHAUSTIVE"
+    # The LLM's complete quality suggestion (CH2) was pre-ticked and reached the optimizer.
+    assert receipt["review"]["approved_quality_count"] >= 1
+    assert receipt["optimizer"]["options"][0]["id"] == receipt["optimizer"]["recommended_candidate"]
+    assert receipt["optimizer"]["tied_with_leader"] >= 1
 
     next(b for b in app.button if b.label == "Thêm phương án từ LLM (Ollama)").click().run()
     assert not app.exception
@@ -171,3 +175,18 @@ def test_architecture_accepts_more_than_forty_requirements():
     model = Architecture.model_validate({"components": [{"id": "C1", "name": "A"}],
                                          "requirements": [{"id": f"R{i}", "text": "x", "component_ids": ["C1"]} for i in range(51)]})
     assert len(model.requirements) == 51
+
+
+def test_options_are_returned_with_vectors_and_ties_are_counted():
+    from eqcr.studio_hybrid import options, tied_with_leader
+    architecture, _ = clinic()
+    prefs = Preferences()
+    result = combine(architecture, prefs, "SYNC_FIRST", analyze(architecture, prefs, ranking="SYNC_FIRST"), None)
+    names = {c.id: c.name for c in architecture.components}
+    found = options(result, prefs, names, limit=5)
+    assert len(found) == min(5, len(result.analysis.feasible)) and found[0]["rank"] == 1 and found[0]["id"] == result.analysis.ranked[0].id
+    assert len({item["id"] for item in found}) == len(found)  # frontier, then the best dominated ones, no repeats
+    assert set(found[0]["vector"]) == {"sync_cross", "data_split", "async_shared", "characteristic_spread", "characteristic_mix"}
+    assert found[0]["group_names"][0][0] in names.values() and found[0]["origin"] == "SOLVER"
+    json.dumps(found)  # the receipt is JSON
+    assert tied_with_leader(result) >= 1

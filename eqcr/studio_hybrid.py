@@ -95,3 +95,37 @@ def rows(result: HybridResult, preferences: Preferences, names: dict[str, str], 
             "LLM giải thích": (origin.get("rationale") or "")[:240],
         })
     return out
+
+
+AXIS_KEYS = ("sync_cross", "data_split", "async_shared", "characteristic_spread", "characteristic_mix")
+
+
+def tied_with_leader(result: HybridResult) -> int:
+    """How many ranked candidates have exactly the leader's cost vector (1 = the leader stands alone).
+
+    When the vector is all zero the math has no signal (e.g. every mode UNKNOWN, no quality applied):
+    the leader is then only the tie-break (fewer groups), not a finding."""
+    ranked = result.analysis.ranked
+    return sum(1 for item in ranked if item.vector == ranked[0].vector) if ranked else 0
+
+
+def options(result: HybridResult, preferences: Preferences, names: dict[str, str], limit: int = 5, ranking: str = "SYNC_FIRST") -> list[dict]:
+    """The candidate quanta returned to DACN, JSON-safe: the ranked frontier, then LLM-only groupings, then the
+    best dominated feasible groupings, so the reviewer always gets alternatives even when the frontier has one."""
+    frontier_ids = {item.id for item in result.analysis.frontier}
+    ordered = list(result.analysis.ranked) + [item for item in result.analysis.feasible
+                                              if item.id not in frontier_ids and result.origins.get(item.id, {}).get("origin") != "SOLVER"]
+    seen = {item.id for item in ordered}
+    ordered += sorted((item for item in result.analysis.feasible if item.id not in seen), key=lambda item: ranking_key(item, preferences, ranking))
+    out = []
+    for rank, item in enumerate(ordered[:limit], start=1):
+        origin = result.origins.get(item.id, {"origin": "SOLVER"})
+        out.append({
+            "rank": rank, "id": str(item.id)[:80], "origin": origin["origin"], "pareto": item.id in frontier_ids,
+            "groups": [[str(c)[:80] for c in group] for group in item.groups][:60],
+            "group_names": [[str(names.get(c, c))[:120] for c in group] for group in item.groups][:60],
+            "score": item.score(preferences), "vector": dict(zip(AXIS_KEYS, item.vector, strict=True)),
+            "rationale": (origin.get("rationale") or "")[:400] or None,
+            "tradeoff": (origin.get("tradeoff") or "")[:400] or None,
+        })
+    return out

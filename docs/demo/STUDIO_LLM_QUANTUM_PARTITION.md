@@ -71,3 +71,16 @@ Browser xác nhận chọn B làm canvas và hồ sơ đổi sang `B · LLM-03`.
 Toàn bộ 386 tests qua sau khi nối nhánh LLM. Sau điều chỉnh số lượt có giới hạn và form review, 35 tests Studio/partition/extraction liên quan qua; compileall qua. [CI 46393879610](https://github.com/Achitechture-suggestive-system/quantumn-sync-char/actions/runs/46393879610) trên implementation `21f0e23d26404f8e6e1da7e99c372c03bd1e589f` success, 386 tests và compile qua. Tests mới dùng phản hồi **chuẩn bị sẵn, TEST_ONLY**, không gọi daemon: kiểm coverage/duplicate/unknown IDs, hard constraints, citation IDs, stale input, lỗi API/phản hồi, 50 component không enumerate, correction thay nhóm/điểm, event canvas gửi bản mới, checkpoint restore và lỗi sau run thành công không dùng lại nhóm cũ.
 
 Những kết quả này chứng minh kết nối nhân quả từ raw group LLM đến đầu ra demo, chưa chứng minh model phân chia kiến trúc tốt. Sau năm call, model vẫn không tạo đủ ba cách chia riêng. Có lời giải thích không khớp group và suy diễn quan hệ SYNC/thời gian đáp ứng. Ví dụ LLM-03 tách ROUTE/COMPLETE nhưng giải thích là đảm bảo nhất quán; kiểm cấu trúc không thể xác nhận lập luận đó. Các proposal vẫn `REVIEW_REQUIRED`, citation chỉ là reference có thật, không có semantic accuracy vì chưa có labels độc lập. Các call có điều kiện theo nhóm trước, không phải năm thí nghiệm độc lập. Không gọi chi phí thấp nhất trong pool là tối ưu toàn cục, hoặc quality profile là chất lượng production đã đo.
+
+## PARTITION@4: phương án không chấp nhận được và thuế — 2026-12-06
+
+Port từ DACN_new (`costs.ts` `acceptability`, `solver.ts` `optimalOptions`) sang `eqcr/quantum_acceptability.py`. Cụm SYNC là các component nối nhau bằng SYNC, giao dịch cục bộ hoặc kho KEEP_SHARED.
+
+| Loại | Kết luận | Thuế cộng vào điểm |
+|---|---|---|
+| `SYNC_CUT`: quan hệ SYNC qua ranh giới | Không chấp nhận (S69-DEFINITION) | 1000 mỗi đơn vị |
+| `AVOIDABLE_MIX`: một Quantum gộp các cụm SYNC có bộ đặc tính khác nhau | Không chấp nhận (S69-DIFFERING); để mỗi cụm riêng không cắt SYNC nào | 1000 mỗi bộ thừa |
+| `UNKNOWN_CUT`: cắt quan hệ UNKNOWN | Chấp nhận, thuế như SYNC | weight × trọng số SYNC |
+| `FORCED_MIX`, `ASYNC_KEPT` | Ghi chú, đã nằm trong điểm | 0 |
+
+Component không có đặc tính không tạo bộ riêng. `analyze`, `combine`, `options` giữ nguyên (fixture parity của DACN). Luồng DACN của Studio chọn phương án dẫn đầu bằng `revise`: biên Pareto chỉ xét phương án chấp nhận được (năm trục + thuế), xếp chấp nhận được trước rồi theo điểm + thuế; hai phương án mốc (mỗi cụm SYNC một Quantum, mỗi bộ đặc tính một Quantum) luôn vào pool. Receipt gửi DACN có `options` đã xếp lại, `rejected_options` và `acceptance`. Prompt partition lên `@4`: system prompt nêu hai loại bị từ chối, user content có `acceptability` gồm các cụm SYNC, bộ đặc tính của từng cụm và nhóm mốc chấp nhận được. Tests: `tests/test_quantum_acceptability.py` (8, không gọi daemon); chưa chạy LLM thật với @4.

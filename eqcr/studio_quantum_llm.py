@@ -12,13 +12,14 @@ from uuid import uuid4
 
 from . import ollama, storage
 from .quantum_tradeoff import (
-    Analysis, Architecture, Candidate, Preferences, component_profiles, dominance_vector,
+    Analysis, Architecture, Candidate, Preferences, characteristic_sets, component_profiles, dominance_vector,
     explain_candidate, group_index, hard_constraints, ranking_key,
 )
+from .quantum_acceptability import acceptable_anchors, cluster_sets, sync_clusters
 from .studio_evidence import ensure_current_evidence
 
 
-PROMPT_VERSION = "STUDIO-QUANTUM-PARTITION@3"
+PROMPT_VERSION = "STUDIO-QUANTUM-PARTITION@4"
 FOCI = ("Respect the user's current ranking and preferences.",
         "Explore a different tradeoff emphasizing fewer data splits and low synchronous boundary coupling.",
         "Explore a different tradeoff emphasizing characteristic concentration and separation at ASYNC seams.",
@@ -103,6 +104,20 @@ def run_is_current(architecture: Architecture, run: dict | None) -> bool:
                 and run.get("proposals_digest") == digest(run.get("proposals")))
 
 
+def acceptability_context(architecture: Architecture) -> dict:
+    """What the code rejects and taxes, the SYNC clusters with their characteristic sets, and an acceptable baseline."""
+    sets = characteristic_sets(component_profiles(architecture))
+    anchors = acceptable_anchors(architecture)
+    return {
+        "unacceptable": ["a SYNC interaction across groups", "one group holding two sync_clusters whose characteristic_sets differ"],
+        "taxed": ["an UNKNOWN interaction across groups (counted as SYNC)"],
+        "sync_clusters": [{"id": f"S{index}", "component_ids": cluster, "characteristic_sets": cluster_sets(cluster, sets),
+                           "sets_forced_together_by_sync": len(cluster_sets(cluster, sets)) > 1}
+                          for index, cluster in enumerate(sync_clusters(architecture), 1)],
+        "acceptable_baseline_groups": [list(group) for group in anchors[-1]] if anchors else [],
+    }
+
+
 def build_request(architecture: Architecture, preferences: Preferences, ranking: str, model: str, *,
                   focus: str = FOCI[0], avoid: list | None = None) -> dict:
     ensure_current_evidence(architecture)
@@ -115,7 +130,8 @@ def build_request(architecture: Architecture, preferences: Preferences, ranking:
                "exploration_focus": focus, "focus_origin": "ARCHITECTURAL_POLICY",
                "partitions_to_avoid_even_if_groups_are_reordered": avoid or [],
                "hard_constraints": [{"kind": rule.kind, "component_ids": rule.components, "basis": rule.basis}
-                                    for rule in hard_constraints(architecture)]}
+                                    for rule in hard_constraints(architecture)],
+               "acceptability": acceptability_context(architecture)}
     text = json.dumps(content, ensure_ascii=False)
     if len(text) > 45000:
         raise ValueError("Sơ đồ/yêu cầu vượt giới hạn 45.000 ký tự của lượt đề xuất LLM. Chọn phạm vi nhỏ hơn; không tự cắt nguồn.")
@@ -134,8 +150,11 @@ def build_request(architecture: Architecture, preferences: Preferences, ranking:
         "Return groups of components, a short title, rationale and concrete tradeoff in Vietnamese, and evidence_ids from sources. "
         "Do not copy preset partitions or invent components, requirements, characteristics or scores. "
         "Keep all declared hard constraints: KEEP_APART separates; LOCAL_TRANSACTION and KEEP_SHARED co-locate their members. "
-        "Ordinary SYNC is a soft coupling cost, not a hard co-location rule. ASYNC permits separation but does not force it. "
-        "SPLITTABLE stores may span groups with a data-split cost. Characteristic concentration is a preference, not a hard constraint. "
+        "The application REJECTS two kinds of partition as unacceptable (see acceptability), so never propose them: "
+        "(1) a SYNC interaction across groups (S69-DEFINITION); (2) one group joining SYNC clusters with different characteristic sets (S69-DIFFERING). "
+        "Keep each SYNC cluster whole and give each characteristic set its own group; a mix that SYNC itself forces inside one cluster is allowed. "
+        "An UNKNOWN interaction across groups is taxed as if it were SYNC. ASYNC permits separation but does not force it. "
+        "SPLITTABLE stores may span groups with a data-split cost. "
         "Follow exploration_focus as a SOFT preference and avoid ALL listed previous partitions, including reordered copies. "
         "Explain the actual groups you returned: say together only if the IDs share a group, and separate only if they do not. "
         "If you cannot propose a distinct hard-feasible partition, return an empty candidates list. "

@@ -21,7 +21,8 @@ from .dacn_llm_assist import PROMPT_VERSION, AssistError, edge_key, suggest
 from .dacn_nodes_ui import apply_nodes, render_nodes
 from .quantum_tradeoff import Architecture, Preferences, analyze, hard_constraints
 from .studio_evidence import evidence_blockers
-from .studio_hybrid import combine, options, rows, tied_with_leader
+from .quantum_acceptability import optimal_options, revise, table_rows
+from .studio_hybrid import combine, tied_with_leader
 from .studio_quality import ISO_EDITION, QualityCharacteristic
 from .studio_quantum_llm import propose_quanta
 from .quantum_edit_review import review_edit
@@ -280,7 +281,8 @@ def _candidates(architecture: Architecture, handoff: dict, round_no: int, names:
     if not result.analysis.ranked:
         st.error("Không có phương án thỏa mọi ràng buộc cứng (INFEASIBLE trong tập đã xét).")
         return
-    leader = result.analysis.ranked[0]
+    revised = revise(architecture, result.analysis.feasible, result.analysis.ranked, result.origins, preferences, ranking)
+    leader = revised.leader
     origin = result.origins.get(leader.id, {}).get("origin", "SOLVER")
     crossing = _cross_sync(architecture, leader.groups)
     st.success(f"Đề xuất vòng {round_no}: **{leader.id}** · " + " | ".join(", ".join(names[c] for c in g) for g in leader.groups)
@@ -289,7 +291,12 @@ def _candidates(architecture: Architecture, handoff: dict, round_no: int, names:
     if tied > 1:
         st.warning(f"{tied} phương án hòa chi phí với phương án dẫn đầu (vector {dict(zip(('SYNC', 'dữ liệu', 'ASYNC', 'rải', 'trộn'), leader.vector))}); "
                    "bộ giải chỉ chọn theo số nhóm ít hơn. Hãy áp dụng đặc tính chất lượng hoặc chỉ định ASYNC ở bước 3–4 để toán phân biệt được.")
-    st.dataframe(rows(result, preferences, names), hide_index=True, width="stretch")
+    if not revised.acceptable_count:
+        st.error("Không phương án nào chấp nhận được: mọi cách nhóm đều cắt SYNC hoặc trộn bộ đặc tính của các cụm SYNC khác nhau. "
+                 "Đổi một quan hệ SYNC sang ASYNC hoặc bỏ một cặp cần tách ở bước 3–4.")
+    st.dataframe(table_rows(revised, preferences, names, result.origins), hide_index=True, width="stretch")
+    st.caption(f"{revised.acceptable_count}/{revised.candidate_count} phương án chấp nhận được. Không chấp nhận: cắt SYNC, hoặc một Quantum gộp các cụm SYNC "
+               "có bộ đặc tính khác nhau. Thuế: cắt UNKNOWN tính như SYNC. Xếp hạng: chấp nhận được trước, rồi điểm + thuế.")
     llm = result.summary
     st.caption(f"Tìm kiếm: {result.analysis.search['backend']} · {result.analysis.search.get('status')} · phạm vi {result.analysis.search['frontier_scope']} · "
                f"LLM: {llm['llm_valid']}/{llm['llm_proposed']} cách nhóm hợp lệ, {len(llm['agreements'])} trùng bộ giải, {len(llm['llm_only'])} chỉ LLM tìm thấy. "
@@ -299,12 +306,12 @@ def _candidates(architecture: Architecture, handoff: dict, round_no: int, names:
     variants = render_variants(architecture, (session.get("studio_dacn_review") or {}).get("user_interfaces") or [],
                                preferences, ranking, names, round_no)
 
-    comparison = {"status": "PROPOSED_NOT_VERIFIED", "comparison": [{"id": item.id, "groups": [list(g) for g in item.groups]} for item in result.analysis.ranked],
+    comparison = {"status": "PROPOSED_NOT_VERIFIED", "comparison": [{"id": item.id, "groups": [list(g) for g in item.groups]} for item, _ in revised.ordered],
                   "feasible_found": len(result.analysis.feasible), "pareto": len(result.analysis.frontier),
                   "recommended_candidate": leader.id, "search": result.analysis.search}
     summary = {**optimizer_summary(comparison), "round": round_no, "leader_origin": origin, "llm_valid": llm["llm_valid"],
                "llm_agrees_with_leader": llm["llm_agrees_with_leader"], "cross_quantum_sync": crossing,
-               "tied_with_leader": tied, "options": options(result, preferences, names, ranking=ranking),
+               "tied_with_leader": tied, **_revised_options(revised, preferences, names, result.origins),
                **({"quantum_count": count} if count else {}), **({"variants": variants_summary(variants)} if variants else {})}
     write_receipt(handoff_id_of(handoff), "OPTIMIZED", package_sha256=handoff["package_sha256"], round=round_no,
                   recommended_candidate=leader.id, candidates=summary["candidates"], optimizer=summary)
@@ -534,3 +541,9 @@ def _count_summary(record: dict | None, options: list[dict], selection: dict | N
                             **({"recheck_status": recheck["guard"]["status"],
                                 "recheck_findings": [*recheck["guard"]["blocking"], *recheck["guard"]["warnings"]][:8]} if stale else {})}
     return out
+
+
+def _revised_options(revised, preferences, names, origins) -> dict:
+    """Options returned to DACN: the revised top 5 (acceptable first), the rejected ones and the acceptable count."""
+    found = optimal_options(revised, preferences, names, origins)
+    return {"options": found["top"], "rejected_options": found["rejected"], "acceptance": found["acceptance"]}

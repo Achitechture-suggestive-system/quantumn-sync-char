@@ -243,3 +243,50 @@ def test_solver_unknown_retains_validated_seeds_without_claiming_infeasibility_o
     assert result.search["primary_status"] == "UNKNOWN" and result.search["status"] == "FEASIBLE"
     assert result.feasible and not result.search["optimality_proven"]
     assert all(not rule.violated_by(group_index(item.groups)) for item in result.feasible for rule in hard_constraints(model))
+
+
+def mixed_characteristics(size=9):
+    """Chain of components, ASYNC except one SYNC edge; differing sets and one component past the 3-name cap."""
+    ids = [f"C{i}" for i in range(1, size + 1)]
+    allocate = {"Performance efficiency": ["C1", "C2", "C3", "C6"], "Security": ["C4", "C5", "C6"],
+                "Reliability": ["C6"], "Maintainability": ["C6"]}
+    return Architecture.model_validate({
+        "components": [{"id": item, "name": item} for item in ids],
+        "interactions": [{"source": a, "target": b, "mode": "SYNC" if index == 0 else "ASYNC"} for index, (a, b) in enumerate(zip(ids, ids[1:]))],
+        "requirements": [{"id": f"N{i}", "kind": "NFR", "text": name, "quality_allocations": [
+            {"characteristic": name, "component_ids": comps, "source_quote": name}]} for i, (name, comps) in enumerate(allocate.items())]})
+
+
+def test_mix_counts_differing_sets_and_names_past_the_cap():
+    from eqcr.quantum_tradeoff import characteristic_sets, mix_units
+    sets = characteristic_sets(component_profiles(mixed_characteristics()))
+    assert mix_units(["C1", "C2", "C3"], sets) == 0                 # one set, however many components
+    assert mix_units(["C1", "C4"], sets) == 1                       # Performance vs Security
+    assert mix_units(["C1", "C7"], sets) == 1                       # a component without characteristics is a set too
+    assert mix_units(["C6"], sets) == 1                             # 4 names in one quantum, cap is 3
+    assert mix_units(["C1", "C4", "C6"], sets) == 3                 # 3 sets (+2) and 4 names (+1)
+
+
+@pytest.mark.parametrize("ranking", ["WEIGHTED", "CHARACTERISTIC_FIRST"])
+def test_cpsat_mix_matches_the_exhaustive_evaluator(ranking):
+    model = mixed_characteristics()
+    weights = Preferences()
+    rules, profiles = hard_constraints(model), component_profiles(model)
+    references = [item for index, groups in enumerate(_partitions([item.id for item in model.components]))
+                  if (item := _evaluate(model, profiles, rules, groups, index)) is not None]
+    result = analyze(model, weights, ranking=ranking, time_limit_seconds=5)
+    assert result.search["backend"] == "CP-SAT" and result.search["optimality_proven"]
+    best = min(references, key=lambda item: ranking_key(item, weights, ranking)[:-1])
+    assert ranking_key(result.ranked[0], weights, ranking)[:-1] == ranking_key(best, weights, ranking)[:-1]
+
+
+def test_spread_counts_each_characteristic_name_once_however_many_requirements_state_it():
+    from eqcr.quantum_tradeoff import explain_candidate
+    raw = mixed_characteristics().model_dump(mode="json")
+    raw["requirements"].append({"id": "DUP", "kind": "NFR", "text": "Security again", "quality_allocations": [
+        {"characteristic": "Security", "component_ids": ["C4", "C5"], "source_quote": "Security again"}]})
+    model = Architecture.model_validate(raw)
+    groups = (("C1", "C2", "C3", "C4"), ("C5", "C6", "C7", "C8", "C9"))
+    drivers = [item for item in explain_candidate(model, type("C", (), {"groups": groups})()) if item.axis == 3]
+    # Performance (C1-C3 | C6) and Security (C4 | C5, C6) are each split once; the second Security NFR adds nothing.
+    assert sorted((item.subject, item.units) for item in drivers) == [("Performance efficiency", 1), ("Security", 1)]

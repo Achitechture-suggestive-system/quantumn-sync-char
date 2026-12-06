@@ -25,7 +25,8 @@ def paired_targets():
 def test_reviewed_paraphrase_is_cost_invariant_and_keeps_both_sources():
     one, two = paired_targets()
     weights = Preferences()
-    assert analyze(two, weights).ranked[0].score(weights) > analyze(one, weights).ranked[0].score(weights)
+    # Mix counts characteristic sets by name: a second NFR naming Security on the same component adds no cost.
+    assert analyze(two, weights).ranked[0].score(weights) == analyze(one, weights).ranked[0].score(weights)
     merged = merge_quality_requirement(two, "DUP", "NFR-03")
     assert analyze(merged, weights) == analyze(one, weights)
     assert component_profiles(merged)["PROFILE"]["Security · NFR-03"] == ["NFR-03", "DUP"]

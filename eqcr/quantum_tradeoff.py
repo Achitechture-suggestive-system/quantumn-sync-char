@@ -368,7 +368,29 @@ def merge_quality_requirement(architecture: Architecture, alias_id: str, target_
     return Architecture.model_validate(data)
 
 
+# S19-KEEP-SIMPLE: a quantum should carry a short list of driving characteristics. Past this many names, every
+# extra one costs a mix unit even when the components agree on their set.
+MAX_CHARACTERISTICS_PER_QUANTUM = 3
+
+
+def characteristic_sets(profiles: dict[str, dict[str, list[str]]]) -> dict[str, tuple[str, ...]]:
+    """Component → its characteristic set (names only; the source-requirement suffix of a profile label is dropped)."""
+    return {component: tuple(sorted({label.split(" · ")[0] for label in labels})) for component, labels in profiles.items()}
+
+
+def mix_units(members, sets: dict[str, tuple[str, ...]]) -> int:
+    """Conflicts from merging characteristic sets in one quantum (S69-SCOPE: one quantum, one set).
+
+    One unit per extra distinct set (a component without characteristics is a set of its own, as in the count's
+    signals), plus one per characteristic beyond MAX_CHARACTERISTICS_PER_QUANTUM. Components that agree on their set
+    merge at no cost, however many characteristics or source requirements that set has."""
+    distinct = {sets[item] for item in members}
+    names = {name for found in distinct for name in found}
+    return len(distinct) - 1 + max(0, len(names) - MAX_CHARACTERISTICS_PER_QUANTUM) if distinct else 0
+
+
 def characteristic_index(profiles: dict[str, dict[str, list[str]]], assignment: dict[str, int]) -> tuple[dict[str, set[int]], dict[int, set[str]]]:
+    """Profile label → quanta it appears in, and quantum → labels it carries (for display; costs use characteristic_sets)."""
     locations: dict[str, set[int]] = defaultdict(set)
     labels: dict[int, set[str]] = defaultdict(set)
     for component, characteristics in profiles.items():
@@ -395,15 +417,20 @@ def _cost_drivers(architecture: Architecture, profiles: dict[str, dict[str, list
         quanta = tuple(sorted({assignment[member] for member in store.members}))
         if len(quanta) > 1 and store.weight:
             yield CostDriver(1, store.name, tuple(store.members), quanta, store.weight * (len(quanta) - 1))
-    locations, labels = characteristic_index(profiles, assignment)
-    for label, quanta in sorted(locations.items()):
+    sets = characteristic_sets(profiles)
+    # Spread: a characteristic (by name, as in mix; how many requirements state it does not matter) whose components
+    # sit in n quanta costs n − 1. Per name rather than per set, so two sets that share a characteristic still pull
+    # together (PROFILE {Interaction} and CREATE {Performance, Interaction}).
+    for name in sorted({name for found in sets.values() for name in found}):
+        members = tuple(component for component, found in sets.items() if name in found)
+        quanta = tuple(sorted({assignment[component] for component in members}))
         if len(quanta) > 1:
-            members = tuple(component for component, characteristics in profiles.items() if label in characteristics)
-            yield CostDriver(3, label, members, tuple(sorted(quanta)), len(quanta) - 1)
-    for group, characteristics in sorted(labels.items()):
-        if len(characteristics) > 1:
-            members = tuple(item for item, quantum in assignment.items() if quantum == group)
-            yield CostDriver(4, ", ".join(sorted(characteristics)), members, (group,), len(characteristics) - 1)
+            yield CostDriver(3, name, members, quanta, len(quanta) - 1)
+    for group in sorted(set(assignment.values())):
+        members = tuple(item for item, quantum in assignment.items() if quantum == group)
+        if units := mix_units(members, sets):
+            subject = " | ".join(", ".join(found) or "không có đặc tính" for found in sorted({sets[item] for item in members}))
+            yield CostDriver(4, subject, members, (group,), units)
 
 
 def explain_candidate(architecture: Architecture, candidate: Candidate) -> tuple[CostDriver, ...]:

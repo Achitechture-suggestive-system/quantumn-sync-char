@@ -171,3 +171,48 @@ def test_decide_count_records_provenance_and_rejects_unfinished_answers():
     cut = lambda path, payload, timeout: {"done": True, "done_reason": "length", "message": {"content": "{"}}
     with pytest.raises(CountError):
         decide_count(architecture, request=cut)
+
+
+def traits(architecture, by_component):
+    """Give components characteristics via an NFR allocation each (what step 6 records)."""
+    data = architecture.model_dump(mode="json")
+    data["requirements"] = [*data.get("requirements", []), *({"id": f"N{i}", "kind": "NFR", "text": name, "quality_allocations": [
+        {"characteristic": name, "component_ids": comps, "source_quote": name}]} for i, (name, comps) in enumerate(by_component.items()))]
+    return Architecture.model_validate(data)
+
+
+def test_characteristics_set_the_count_first_and_sync_blocking_it_is_raised():
+    architecture = traits(chain(3), {"Performance efficiency": ["C1"], "Security": ["C3"]})   # all SYNC: one cluster
+    facts = signals(architecture)
+    assert facts["quanta_needed_by_characteristics"] == 3 and facts["quanta_reachable_by_characteristics"] == 1
+    [conflict] = facts["characteristic_conflicts"]
+    assert conflict["components"] == ["C1", "C2", "C3"] and set(conflict["links"]) == {"E1", "E2"}
+    answer = {"characteristic_analysis": {"characteristic_sets_needed": 3, "sync_blocks_split": False, "explanation": "x", "evidence_ids": ["E1"]},
+              "proposals": [proposal(3), proposal(1)]}
+    decision, _ = validate(architecture, answer)
+    three, one = decision["proposals"]
+    assert three["guarded_count"] == 1 and three["status"] == "RAISED" and any("SYNC đang chặn" in item for item in three["raised"])
+    assert one["status"] == "RAISED" and any("< 3 bộ đặc tính" in item for item in one["raised"])
+    assert any("Xung đột đặc tính ↔ SYNC" in item and "E1" in item for item in decision["raised"])
+    assert any("bỏ sót xung đột" in item for item in decision["raised"])          # the LLM said SYNC does not block
+    options = three_options(architecture, decision, Preferences(), {})
+    assert any("3 bộ đặc tính" in source and "chưa qua guard" in source for row in options for source in row["sources"])
+
+
+def test_no_raise_when_async_lets_each_quantum_keep_one_characteristic_set():
+    architecture = traits(chain(3, asyncs=(0, 1)), {"Performance efficiency": ["C1"], "Security": ["C3"]})
+    facts = signals(architecture)
+    assert facts["characteristic_conflicts"] == [] and facts["quanta_reachable_by_characteristics"] == 3
+    answer = {"characteristic_analysis": {"characteristic_sets_needed": 3, "sync_blocks_split": False, "explanation": "x", "evidence_ids": []},
+              "proposals": [proposal(3), proposal(2)]}
+    decision, _ = validate(architecture, answer)
+    assert decision["raised"] == [] and decision["proposals"][0]["status"] == "OK" and decision["proposals"][1]["status"] == "RAISED"
+    options = three_options(architecture, decision, Preferences(), {})
+    assert any("Code: 3 bộ đặc tính cần thỏa" in source for row in options for source in row["sources"])
+
+
+def test_request_asks_for_the_characteristics_first_analysis():
+    request = build_request(clinic())
+    schema = request["format"]
+    assert schema["required"] == ["characteristic_analysis", "proposals"]
+    assert "characteristics BEFORE coupling" in request["messages"][0]["content"]

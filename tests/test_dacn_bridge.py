@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from eqcr import ollama
 from eqcr import storage
 from eqcr.dacn_bridge import list_inbox, optimizer_summary, read_inbox, read_receipt, write_receipt
 from eqcr.dacn_handoff import HandoffError, parse_dacn_handoff
@@ -80,10 +81,18 @@ def test_optimizer_summary_keeps_counts_status_and_leading_groups():
 def test_studio_loads_from_query_and_opens_the_round_flow(shared, tmp_path, monkeypatch):
     """Loading from the inbox needs no upload; the compact DACN flow opens at step 2 of round 1."""
     monkeypatch.setattr(storage, "ARTIFACT_ROOT", tmp_path / "runs")
+    asked = []
+
+    def offline(path, *, payload=None, timeout=12):
+        asked.append(path)
+        raise ollama.OllamaError("offline in tests")
+    monkeypatch.setattr(ollama, "_request", offline)
     app = AppTest.from_file(str(Path(__file__).parents[1] / "app.py"), default_timeout=60)
     app.query_params["dacn_handoff"] = HANDOFF_ID
     app.run()
     assert not app.exception
+    # The round opens by asking the LLM for SYNC/ASYNC on its own; when Ollama is down the form still opens.
+    assert "/api/chat" in asked and app.session_state["studio_dacn_assist_error"]
     assert app.session_state["studio_dacn_handoff"]["package_sha256"] == DACN_SHA256
     assert app.session_state["studio_dacn_round"] == 1
     receipt = read_receipt(HANDOFF_ID)

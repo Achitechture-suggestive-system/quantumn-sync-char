@@ -47,7 +47,7 @@
       "expected": {
         "feasible": 37,
         "leader": "P031",
-        "score": 7
+        "score": 5
       }
     },
     {
@@ -78,7 +78,7 @@
       "expected": {
         "feasible": 37,
         "leader": "P031",
-        "score": 9
+        "score": 7
       }
     },
     {
@@ -156,7 +156,7 @@
       "expected": {
         "feasible": 37,
         "leader": "P031",
-        "score": 7
+        "score": 5
       }
     },
     {

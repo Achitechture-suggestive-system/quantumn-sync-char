@@ -13,7 +13,8 @@ import time
 
 from ortools.sat.python import cp_model
 
-from .quantum_tradeoff import (Analysis, Architecture, Candidate, Preferences, _evaluate, component_profiles,
+from .quantum_tradeoff import (MAX_CHARACTERISTICS_PER_QUANTUM, Analysis, Architecture, Candidate, Preferences, _evaluate,
+                               characteristic_sets, component_profiles,
                                dominance_vector, group_index, hard_constraints, ranking_key)
 from .studio_uncertainty import possible_modes, score_bounds
 
@@ -137,17 +138,24 @@ def compile_partition(architecture: Architecture, weights: Preferences) -> Compi
         members = {block_of[item] for item in store.members}
         terms[1].append(store.weight * (sum(presence(members, slot) for slot in slots) - 1))
         bounds[1] += store.weight * (len(members) - 1)
-    profiles = component_profiles(architecture)
-    label_blocks = defaultdict(set)
-    for item, labels in profiles.items():
-        for label in labels:
-            label_blocks[label].add(block_of[item])
-    label_presence = [presence(members, slot) for members in label_blocks.values() for slot in slots]
-    all_labeled = set().union(*label_blocks.values()) if label_blocks else set()
-    terms[3] = [sum(label_presence) - len(label_blocks)]
-    terms[4] = [sum(label_presence) - sum(presence(all_labeled, slot) for slot in slots)]
-    bounds[3] = sum(len(members) - 1 for members in label_blocks.values())
-    bounds[4] = max(0, sum(len(members) for members in label_blocks.values()) - int(bool(label_blocks)))
+    sets = characteristic_sets(component_profiles(architecture))
+    set_blocks, name_blocks = defaultdict(set), defaultdict(set)
+    for item, found in sets.items():
+        set_blocks[found].add(block_of[item])
+        for name in found:
+            name_blocks[name].add(block_of[item])
+    # Spread (as _cost_drivers): each characteristic name present in n quanta costs n − 1.
+    terms[3] = [sum(presence(members, slot) for members in name_blocks.values() for slot in slots) - len(name_blocks)]
+    bounds[3] = sum(len(members) - 1 for members in name_blocks.values())
+    # Mix (same count as mix_units): per used quantum, distinct characteristic sets − 1, plus names over the cap.
+    over_bound = max(0, len(name_blocks) - MAX_CHARACTERISTICS_PER_QUANTUM)
+    for slot in slots:
+        terms[4].append(sum(presence(members, slot) for members in set_blocks.values()) - used[slot])
+        if over_bound:
+            over = model.new_int_var(0, over_bound, f"over_{slot}")
+            model.add_max_equality(over, [0, sum(presence(members, slot) for members in name_blocks.values()) - MAX_CHARACTERISTICS_PER_QUANTUM])
+            terms[4].append(over)
+    bounds[4] = sum(len(members) for members in set_blocks.values()) - 1 + over_bound * len(blocks)
     axes = [model.new_int_var(0, bound, f"axis_{axis}") for axis, bound in enumerate(bounds)]
     for axis, values in enumerate(terms):
         model.add(axes[axis] == sum(values))

@@ -10,6 +10,7 @@ from collections.abc import Iterator
 
 
 WEIGHTS = (3, 6, 1, 2, 2)
+MAX_CHARACTERISTICS = 3  # S19-KEEP-SIMPLE cap per quantum, as in the application
 
 
 def canonical(groups) -> tuple[tuple[str, ...], ...]:
@@ -84,10 +85,16 @@ def evaluate(architecture: dict, groups) -> dict:
     async_internal = sum(edge.get("weight", 1) for edge in architecture.get("interactions", [])
                          if edge["mode"] == "ASYNC" and assignment[edge["source"]] == assignment[edge["target"]])
     profiles = _profiles(architecture)
-    spread = sum(max(0, len({assignment[item] for item in expected if label in profiles[item]}) - 1)
-                 for label in {label for labels in profiles.values() for label in labels})
-    mixed = sum(max(0, len({label for component in group for label in profiles[component]}) - 1)
-                for group in groups)
+    # Characteristic sets: names only, the requirement suffix of a label dropped.
+    sets = {component: frozenset(label.split(" · ")[0] for label in labels) for component, labels in profiles.items()}
+    # Spread: each characteristic name present in n quanta costs n - 1.
+    spread = sum(len({assignment[item] for item in expected if name in sets[item]}) - 1
+                 for name in {name for found in sets.values() for name in found})
+    # Mix: per quantum, distinct sets - 1, plus names over 3.
+    mixed = 0
+    for group in groups:
+        distinct = {sets[component] for component in group}
+        mixed += len(distinct) - 1 + max(0, len(frozenset().union(*distinct)) - MAX_CHARACTERISTICS)
     vector = (sync, data, async_internal, spread, mixed)
     return {"feasible": True, "issues": [], "groups": groups, "vector": vector,
             "score": sum(a * b for a, b in zip(vector, WEIGHTS, strict=True))}

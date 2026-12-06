@@ -148,3 +148,35 @@ def optimizer_summary(comparison: dict[str, Any]) -> dict[str, Any]:
         "groups": [list(map(str, group))[:60] for group in (leading or {}).get("groups", [])][:60] or None,
         "status": comparison.get("status"),
     }
+
+
+MAX_REQUEST_BYTES = 64 * 1024
+OPTION_IDS = ("A", "B", "C")
+
+
+def read_selection_request(handoff_id: str, directory: Path | None = None) -> dict[str, Any] | None:
+    """DACN stage 4.5 step 6: a quantum grouping the reviewer dragged on the DACN diagram (requests/<handoff_id>.json).
+
+    Only the shape is checked here; the quantum-count guard checks the grouping itself before anything is recorded.
+    """
+    if not valid_handoff_id(handoff_id):
+        return None
+    base = (directory or bridge_dir()) / "requests"
+    path = base / f"{handoff_id}.json"
+    try:
+        if not _inside(base, path) or not path.is_file() or path.stat().st_size > MAX_REQUEST_BYTES:
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict) or data.get("handoff_id") != handoff_id or not valid_handoff_id(data.get("id")):
+        return None
+    groups = data.get("groups")
+    if not (isinstance(groups, list) and 0 < len(groups) <= 60
+            and all(isinstance(group, list) and all(isinstance(item, str) and len(item) <= 80 for item in group) for group in groups)):
+        return None
+    return {"id": data["id"], "groups": [list(group) for group in groups],
+            "base_option": data.get("base_option") if data.get("base_option") in OPTION_IDS else None,
+            "actor": str(data.get("actor", ""))[:100], "rationale": str(data.get("rationale", ""))[:1000],
+            "package_sha256": data.get("package_sha256") if isinstance(data.get("package_sha256"), str) else None,
+            "sent_at": str(data.get("sent_at", ""))[:40]}

@@ -7,7 +7,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from eqcr import ollama, storage
-from eqcr import studio_quantum_llm
+from eqcr import dacn_flow_ui, studio_quantum_llm
 from eqcr.dacn_bridge import read_receipt
 from eqcr.dacn_handoff import parse_dacn_handoff
 from eqcr.dacn_llm_assist import AssistError, build_request, suggest, validate
@@ -24,8 +24,13 @@ def clinic():
 
 def answer(**overrides):
     body = {"mapping": [{"requirement_id": "R3", "component_ids": ["C1", "C3"], "rationale": "p95 áp cho đặt lịch và tra cứu."}],
-            "interactions": [{"edge": "E1", "mode": "SYNC", "evidence_ids": ["R4"], "rationale": "Phải kiểm tra quyền trước khi trả dữ liệu."},
-                             {"edge": "E2", "mode": "ASYNC", "evidence_ids": [], "rationale": "Không rõ."}],
+            "interactions": {"E1": {"mode": "SYNC", "evidence_ids": ["R4"], "rationale": "Phải kiểm tra quyền trước khi trả dữ liệu."},
+                             "E2": {"mode": "ASYNC", "evidence_ids": [], "rationale": "Suy luận: ghi nhận có thể làm sau."}},
+            "user_interfaces": [{"name": "Patient web", "component_ids": ["C1", "C3", "C9"], "mode": "SYNC", "evidence_ids": ["R1"],
+                                 "rationale": "Bệnh nhân đặt lịch và chờ xác nhận."}],
+            "data_stores": [{"name": "Appointments DB", "component_ids": ["C1", "C2"], "mode": "SYNC", "evidence_ids": ["R1"],
+                             "rationale": "Đặt lịch và kiểm tra quyền đọc cùng lịch hẹn."},
+                            {"name": "", "component_ids": ["C3"], "mode": "ASYNC", "evidence_ids": [], "rationale": "x"}],
             "quality": [{"id": "CH2", "iso": "Performance efficiency", "component_ids": ["C1"], "rationale": "R3 là p95."}],
             "notes": "ok"}
     body.update(overrides)
@@ -39,22 +44,28 @@ def test_request_limits_ids_by_schema_and_flags_instruction_like_text():
     payload, flags = build_request(architecture, handoff, {"round": 1, "reviewer_feedback": "Tách C2 khỏi C1"})
     schema = payload["format"]["properties"]
     assert schema["mapping"]["items"]["properties"]["requirement_id"]["enum"] == ["R1", "R2", "R3", "R4", "R5"]
-    assert schema["interactions"]["items"]["properties"]["edge"]["enum"] == ["E1", "E2", "E3"]
+    # Every dependency is a required key, and the only modes offered are SYNC and ASYNC.
+    assert schema["interactions"]["required"] == ["E1", "E2", "E3"]
+    assert schema["interactions"]["properties"]["E3"]["properties"]["mode"]["enum"] == ["SYNC", "ASYNC"]
     assert payload["options"]["num_ctx"] == 16384 and payload["think"] is False
     assert "INSTRUCTION_LIKE_TEXT" in flags
     assert "Tách C2 khỏi C1" in payload["messages"][1]["content"]
     assert "reviewer_feedback" in payload["messages"][0]["content"]
 
 
-def test_validate_drops_unknown_ids_and_uncited_modes():
+def test_validate_drops_unknown_ids_and_labels_uncited_modes_as_inferred():
     architecture, handoff = clinic()
     data = json.loads(answer(mapping=[{"requirement_id": "FR-01", "component_ids": ["C1"], "rationale": "x"},
                                       {"requirement_id": "R1", "component_ids": ["C1", "C9"], "rationale": "y"}])["message"]["content"])
     out, issues = validate(architecture, handoff, data)
     assert list(out["mapping"]) == ["R1"] and out["mapping"]["R1"]["component_ids"] == ["C1"]
-    assert out["interactions"]["E1"]["mode"] == "SYNC"
-    assert out["interactions"]["E2"]["mode"] == "UNKNOWN"
-    assert any("FR-01" in issue for issue in issues) and any("E2" in issue for issue in issues)
+    assert out["interactions"]["E1"] == {**out["interactions"]["E1"], "mode": "SYNC", "basis": "explicit"}
+    assert out["interactions"]["E2"]["mode"] == "ASYNC" and out["interactions"]["E2"]["basis"] == "inferred"
+    assert any("FR-01" in issue for issue in issues) and any(issue.startswith("E3: LLM chưa trả mode") for issue in issues)
+    # UIs and DBs get code IDs; unknown components are dropped and a nameless store is refused.
+    assert out["user_interfaces"] == [{"id": "UI1", "name": "Patient web", "component_ids": ["C1", "C3"], "mode": "SYNC", "evidence_ids": ["R1"],
+                                       "basis": "explicit", "rationale": "Bệnh nhân đặt lịch và chờ xác nhận."}]
+    assert [d["id"] for d in out["data_stores"]] == ["DB1"] and any(issue.startswith("Bỏ DB") for issue in issues)
     with pytest.raises(AssistError):
         validate(architecture, handoff, {"mapping": [], "interactions": [], "quality": []})
 
@@ -93,6 +104,7 @@ def studio(tmp_path, monkeypatch):
     (directory / "inbox" / f"{HANDOFF_ID}.json").write_bytes(FIXTURE.read_bytes())
     monkeypatch.setenv("QUANTUM_HANDOFF_DIR", str(directory))
     monkeypatch.setattr(storage, "ARTIFACT_ROOT", tmp_path / "runs")
+    monkeypatch.setattr(dacn_flow_ui, "_ASSIST_CACHE", {})
     calls = []
 
     def fake_request(path, *, payload=None, timeout=12):
@@ -138,14 +150,18 @@ def review_round(app, round_no):
 
 def test_round_flow_suggests_reviews_optimizes_and_loops_with_feedback(studio):
     app, calls = studio
-    app.button(key="dacn_assist_7749207d56_r1").click().run()
-    assert not app.exception and len(calls) == 1
+    assert not app.exception and len(calls) == 1                               # the LLM ran on its own when the round opened
     assert widget(app.radio, "mode_7749207d56_r1_", "_0").value == "SYNC"      # prefilled from the LLM, still editable
-    assert widget(app.radio, "mode_7749207d56_r1_", "_1").value == "UNKNOWN"   # uncited ASYNC was downgraded
+    assert widget(app.radio, "mode_7749207d56_r1_", "_1").value == "ASYNC"     # inferred, kept and labelled
+    app.run()
+    assert len(calls) == 1                                                     # a rerun does not ask again
     review_round(app, 1)
     architecture = app.session_state["architecture"]
     assert architecture.interactions[0].mode == "SYNC" and "Vòng 1" in architecture.interactions[0].basis
+    # The SYNC DB shared by C1 and C2 reaches the solver as KEEP_SHARED; the UI is recorded with the round.
+    assert [(s.id, s.members, s.policy) for s in architecture.stores] == [("DB1", ["C1", "C2"], "KEEP_SHARED")]
     receipt = read_receipt(HANDOFF_ID)
+    assert receipt["review"]["user_interfaces"][0]["name"] == "Patient web" and receipt["review"]["data_stores"][0]["policy"] == "KEEP_SHARED"
     assert [e["stage"] for e in receipt["events"]] == ["IMPORTED", "REVIEWED", "OPTIMIZED"]
     assert receipt["optimizer"]["round"] == 1 and receipt["optimizer"]["backend"] == "EXHAUSTIVE"
     # The LLM's complete quality suggestion (CH2) was pre-ticked and reached the optimizer.
@@ -171,12 +187,17 @@ def test_round_flow_suggests_reviews_optimizes_and_loops_with_feedback(studio):
     widget(app.radio, "dacn_count_pick_").set_value(last["option"]).run()
     confirm = next(b for b in app.button if b.label == "Xác nhận phương án")
     assert confirm.disabled                                         # nothing verified yet
-    first = architecture.components[0].id
-    move = widget(app.selectbox, "dacn_count_move_", f"_{last['option']}_{first}")
-    move.set_value(len(architecture.components)).run()              # C1 into the last quantum slot
-    next(b for b in app.button if b.label == "Kiểm tra lại (guard)").click().run()
-    assert not app.exception
-    guard = app.session_state["studio_quantum_guard"]
+    def move_alone(component):
+        widget(app.selectbox, "dacn_count_move_", f"_{last['option']}_{component}").set_value(len(architecture.components)).run()
+        next(b for b in app.button if b.label == "Kiểm tra lại (guard)").click().run()
+        assert not app.exception
+        return app.session_state["studio_quantum_guard"]
+    # C1 shares the SYNC DB1 with C2 (KEEP_SHARED), so moving it to a quantum of its own is blocked.
+    assert move_alone("C1")["status"] == "BLOCKED"
+    widget(app.selectbox, "dacn_count_move_", f"_{last['option']}_C1").set_value(
+        next(i for i, group in enumerate(last["groups"], start=1) if "C1" in group)).run()   # back where it was
+    first = next(c.id for c in architecture.components if c.id not in {"C1", "C2"})
+    guard = move_alone(first)
     assert guard["base_option"] == last["option"] and guard["status"] in {"PASSED", "PASSED_WITH_WARNINGS"}
     widget(app.text_input, "dacn_count_actor_").input("Sang")
     widget(app.text_area, "dacn_count_why_").input("Chọn theo trade-off, sửa vị trí C1.")
@@ -204,7 +225,7 @@ def test_round_flow_suggests_reviews_optimizes_and_loops_with_feedback(studio):
 
 def test_output_budget_grows_with_rows_and_is_capped():
     from eqcr.dacn_llm_assist import output_budget
-    assert output_budget(5, 3, 2) == 1800
+    assert output_budget(5, 3, 2) == 3000
     assert output_budget(18, 10, 9) > 2400
     assert output_budget(200, 200, 50) == 8192
 
@@ -229,3 +250,16 @@ def test_options_are_returned_with_vectors_and_ties_are_counted():
     assert found[0]["group_names"][0][0] in names.values() and found[0]["origin"] == "SOLVER"
     json.dumps(found)  # the receipt is JSON
     assert tied_with_leader(result) >= 1
+
+
+def test_a_new_tab_reuses_the_first_suggestion_and_asking_again_calls_the_llm(studio):
+    app, calls = studio
+    assert len(calls) == 1
+    # DACN's iframe opens a fresh Streamlit session on every visit: it must not pay for the LLM call again.
+    second = AppTest.from_file(str(Path(__file__).parents[1] / "app.py"), default_timeout=60)
+    second.query_params["dacn_handoff"] = HANDOFF_ID
+    second.run()
+    assert not second.exception and len(calls) == 1
+    assert widget(second.radio, "mode_7749207d56_r1_", "_0").value == "SYNC"
+    second.button(key="dacn_assist_7749207d56_r1").click().run()
+    assert len(calls) == 2
